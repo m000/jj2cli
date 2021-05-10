@@ -1,4 +1,6 @@
-import io, os, sys
+import io
+import os
+import sys
 import argparse
 import logging
 from functools import reduce
@@ -7,7 +9,8 @@ import jinja2
 import jinja2.meta
 import jinja2.loaders
 
-import imp, inspect
+import imp
+import inspect
 
 from . import __version__
 from . import filters
@@ -51,7 +54,7 @@ class FilePathLoader(jinja2.BaseLoader):
         return contents, filename, uptodate
 
 
-class Jinja2TemplateRenderer(object):
+class Jinja2TemplateRenderer:
     """ Template renderer """
 
     ENABLED_EXTENSIONS=(
@@ -60,8 +63,9 @@ class Jinja2TemplateRenderer(object):
         'jinja2.ext.loopcontrols',
     )
 
-    def __init__(self, cwd, undefined='strict', no_compact=False, j2_env_params={}):
+    def __init__(self, cwd, undefined='strict', no_compact=False, j2_env_params=None):
         # Custom env params
+        j2_env_params = j2_env_params if j2_env_params is not None else {}
         j2_env_params.setdefault('keep_trailing_newline', True)
         j2_env_params.setdefault('undefined', UNDEFINED[undefined])
         j2_env_params.setdefault('trim_blocks', not no_compact)
@@ -104,4 +108,3 @@ class Jinja2TemplateRenderer(object):
             .get_template(template_path) \
             .render(context) \
             .encode('utf-8')
-

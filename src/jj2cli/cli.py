@@ -123,14 +123,14 @@ def render_command(argv):
         # When there's data at stdin, tell the user they should use '-'
         try:
             stdin_has_data = stdin is not None and not stdin.isatty()
-            if args.format == 'env' and args.data == None and stdin_has_data:
+            if args.format == 'env' and args.data is None and stdin_has_data:
                 extra_info = (
                     "\n\n"
                     "If you're trying to pipe a .env file, please run me with a '-' as the data file name:\n"
                     "$ {cmd} {argv} -".format(cmd=os.path.basename(sys.argv[0]), argv=' '.join(sys.argv[1:]))
                 )
                 e.args = (e.args[0] + extra_info,) + e.args[1:]
-        except:
+        except Exception:
             # The above code is so optional that any, ANY, error, is ignored
             pass
 
@@ -156,6 +156,7 @@ def render():
         return 1
     outstream = getattr(sys.stdout, 'buffer', sys.stdout)
     outstream.write(output)
+    return 0
 
 
 def dependencies():

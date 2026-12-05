@@ -93,14 +93,17 @@ versions.
 
     tests/
         conftest.py     # fixtures for all tests
+        helpers.py      # helper functions for test files
         resources/      # shared inputs and expected outputs
         e2e/            # end-to-end tests
             conftest.py # the jj2 fixture
         unit/           # unit tests
 
-- Tests are in `tests/`, outside the package. Test files do not import each other; shared
-  code goes in a `conftest.py`. pytest runs with `--import-mode=importlib`, so the test
-  directories have no `__init__.py`, and `e2e/` and `unit/` can have files with the same name.
+- Tests are in `tests/`, outside the package. Test files do not import each other. Shared
+  fixtures go in a `conftest.py`. Shared helper functions go in `tests/helpers.py`: pytest
+  puts `tests/` on `sys.path`, so test files can import it (`from helpers import cases`).
+- pytest runs with `--import-mode=importlib`, so the test directories have no `__init__.py`,
+  and `e2e/` and `unit/` can have files with the same name.
 - End-to-end tests (`tests/e2e/`) run jj2 through the `jj2` fixture, and do not import
   jj2cli modules. Name their files after the behaviour they test: `test_formats.py`,
   `test_customize.py`.
@@ -112,8 +115,13 @@ versions.
 ### Style
 
 - Use test functions, `assert` and fixtures. Do not use `unittest.TestCase` or `setUp`.
-- Test one case per test. For a set of similar cases, use `@pytest.mark.parametrize` with
-  readable `ids`, not a loop or several cases in one function.
+- Test one case per test. For a set of similar cases, use `@pytest.mark.parametrize`, not a
+  loop or several cases in one function.
+- Give the cases readable ids with `cases()` from `tests/helpers.py`, which keeps each id
+  next to its values: `cases(plain=('word', 'word'), with_space=('a b', "'a b'"))`. `_` in
+  a keyword becomes `-` in the id (`with-space`); use a dict for ids that must keep `_`.
+  Do not use separate `ids=` lists. Plain values are enough when they are their own ids:
+  `parametrize('option', ['-I', '--ignore-missing'])`.
 - Check exceptions with `pytest.raises(SomeError, match=...)`.
 - Do not change global state by hand (`os.chdir`, `os.environ`, `sys.stdin`). Use the
   fixtures below, which undo their changes when the test ends.

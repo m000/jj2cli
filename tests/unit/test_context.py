@@ -44,3 +44,17 @@ def test_dict_squash_sources_unchanged():
     functools.reduce(dict_squash, [first, second], {})
     assert first == {'a': {'x': 1}}
     assert second == {'a': {'y': 2}}
+
+
+def test_dict_squash_arguments_unchanged():
+    """A direct call returns a new dict and changes neither argument."""
+    base = {'a': {'x': 1}, 'b': 1}
+    update = {'a': {'y': 2}, 'b': 2, 'c': {'z': 3}}
+    result = dict_squash(base, update)
+    assert base == {'a': {'x': 1}, 'b': 1}
+    assert update == {'a': {'y': 2}, 'b': 2, 'c': {'z': 3}}
+    # New dicts, not the ones from the arguments.
+    assert result is not base
+    assert result['a'] is not base['a']
+    assert result['a'] is not update['a']
+    assert result['c'] is not update['c']

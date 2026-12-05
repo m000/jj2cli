@@ -1,6 +1,7 @@
 """Unit tests for jj2cli.context."""
 
 import functools
+import logging
 
 import pytest
 
@@ -59,3 +60,31 @@ def test_dict_squash_arguments_unchanged():
     assert result['a'] is not base['a']
     assert result['a'] is not update['a']
     assert result['c'] is not update['c']
+
+
+@pytest.mark.parametrize(
+    ('base', 'update', 'message'),
+    cases(
+        dict_over_scalar=({'a': {'b': 1}}, {'a': {'b': {'x': 1}}}, 'a.b: a dict replaces a int'),
+        scalar_over_dict=({'a': {'x': 1}}, {'a': 'off'}, 'a: a str replaces a dict'),
+        list_over_dict=({'a': {'x': 1}}, {'a': [1]}, 'a: a list replaces a dict'),
+    ),
+)
+def test_dict_squash_type_conflict_warns(caplog, base, update, message):
+    caplog.set_level(logging.WARNING)
+    dict_squash(base, update)
+    assert [(r.levelname, r.getMessage()) for r in caplog.records] == [('WARNING', message)]
+
+
+@pytest.mark.parametrize(
+    ('base', 'update'),
+    cases(
+        same_types=({'a': {'x': 1}, 'b': 1}, {'a': {'x': 2}, 'b': 'two'}),
+        new_key=({'a': 1}, {'b': {'x': 1}}),
+        none_removes=({'a': {'x': 1}}, {'a': None}),
+    ),
+)
+def test_dict_squash_no_warning(caplog, base, update):
+    caplog.set_level(logging.WARNING)
+    dict_squash(base, update)
+    assert caplog.records == []

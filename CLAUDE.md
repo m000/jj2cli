@@ -58,6 +58,13 @@ Add a body when the reason for the change is not obvious from the subject.
 - Explain why the change was made and what behaviour changes. Do not describe the diff line by line.
 - Write lists with a 4-space indent and `-`.
 
+### References
+
+A commit message must make sense to a reader who has only the repository. Do not refer to
+labels or names from local notes (for example, the `wip/` directory) or from the discussion
+in a work session. Describe the problem in the message, or refer to a GitHub issue
+(`Fixes #12`).
+
 ### Fixups
 
 Do not make placeholder commits (`x`, `f`, `wip`). To correct an earlier commit,

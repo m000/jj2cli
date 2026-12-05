@@ -1,5 +1,5 @@
 [project]
-name = "jj2cli"
+name = "jj2"
 version = "0.6.0b1"
 description = "Juiced Jinja2 command-line tool"
 readme = "README.md"
@@ -31,10 +31,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/m000/jj2cli"
-Repository = "https://github.com/m000/jj2cli"
-Issues = "https://github.com/m000/jj2cli/issues"
-Changelog = "https://github.com/m000/jj2cli/blob/master/CHANGELOG.md"
+Homepage = "https://github.com/m000/jj2"
+Repository = "https://github.com/m000/jj2"
+Issues = "https://github.com/m000/jj2/issues"
+Changelog = "https://github.com/m000/jj2/blob/master/CHANGELOG.md"
 
 [project.scripts]
 jj2 = "jj2cli:render"
@@ -50,6 +50,9 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.9.8,<0.14"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "jj2cli"  # The import package keeps its old name for now.
 
 # pytest ############################################################
 [tool.pytest.ini_options]

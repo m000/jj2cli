@@ -3,7 +3,7 @@ import importlib.metadata
 
 __author__  = "Manolis Stamatogiannakis"
 __email__   = "mstamat@gmail.com"
-__version__ =  importlib.metadata.version('jj2cli')
+__version__ =  importlib.metadata.version('jj2')
 
 from jj2cli.cli import render
 

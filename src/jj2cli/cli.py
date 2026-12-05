@@ -27,7 +27,7 @@ LOGFORMAT = '%(levelname)s: %(message)s'
 UNEXPECTED_ERROR = (
     'jj2: unexpected error. If the traceback above does not point to your own code '
     '(--filters, --tests, --customize), this is a bug in jj2: please report it, with '
-    'the traceback, at https://github.com/m000/jj2cli/issues'
+    'the traceback, at https://github.com/m000/jj2/issues'
 )
 
 
@@ -51,7 +51,7 @@ def render_command(argv):
 
     ### optional arguments ##########################################
     parser.add_argument('-V', '--version', action='version',
-            version='jj2cli {0}, Jinja2 {1}'.format(*version_info))
+            version='jj2 {0}, Jinja2 {1}'.format(*version_info))
     parser.add_argument('-v', '--verbose', action='count', default=0,
             help='Increase verbosity.')
     ### input options ###############################################
@@ -86,7 +86,7 @@ def render_command(argv):
             help='Load the top-level functions from the specified file(s) as Jinja2 tests.')
     p_custom.add_argument('--customize', default=None,
             metavar='python-file', dest='customize',
-            help='Load custom jj2cli behavior from a Python file.')
+            help='Load custom jj2 behavior from a Python file.')
 
     args = parser.parse_args(argv[1:])
     logging.basicConfig(format=LOGFORMAT, level=LOGLEVELS[min(args.verbose, len(LOGLEVELS)-1)])

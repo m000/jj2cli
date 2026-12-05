@@ -144,7 +144,7 @@ wheels = [
 ]
 
 [[package]]
-name = "jj2cli"
+name = "jj2"
 version = "0.6.0b1"
 source = { editable = "." }
 dependencies = [

@@ -54,7 +54,7 @@ def test_undefined(jj2, tmp_path, mode, expected):
     ('args', 'exit_code', 'stream', 'text'),
     cases(
         help=(['-h'], EXIT_OK, 'stdout', 'usage: jj2'),
-        version=(['--version'], EXIT_OK, 'stdout', 'jj2cli '),
+        version=(['--version'], EXIT_OK, 'stdout', 'jj2 0.'),
         missing_argument=(
             ['template.j2'],
             EXIT_USAGE,

@@ -24,7 +24,8 @@ from jj2cli.context import dict_squash
         dict_replaces_scalar=({'a': 1}, {'a': {'x': 1}}, {'a': {'x': 1}}),
         scalar_replaces_dict=({'a': {'x': 1}}, {'a': 1}, {'a': 1}),
         list_replaces_list=({'a': [1, 2]}, {'a': [3]}, {'a': [3]}),
-        none_replaces_value=({'a': 1}, {'a': None}, {'a': None}),
+        none_removes_key=({'a': 1, 'b': 1}, {'a': None}, {'b': 1}),
+        nested_none_removes_key=({'a': {'x': 1, 'y': 1}}, {'a': {'x': None}}, {'a': {'y': 1}}),
     ),
 )
 def test_dict_squash(base, update, expected):

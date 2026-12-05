@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/jj2cli/
+    permissions:
+      contents: write  # create the GitHub Release
+      id-token: write  # PyPI trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          enable-cache: false
+
+      - name: Check that the tag matches the project version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(uv version --short)"
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::Tag $TAG does not match project version $version"
+            exit 1
+          fi
+
+      - name: Build package
+        run: uv build
+
+      - name: Smoke test (wheel and source distribution)
+        run: |
+          printf '{"name": "jj2"}' > "$RUNNER_TEMP/data.json"
+          printf 'Hello {{ name }}!' > "$RUNNER_TEMP/hello.j2"
+          for dist in dist/*.whl dist/*.tar.gz; do
+            out="$(uv run --isolated --no-project --with "$dist" jj2 "$RUNNER_TEMP/hello.j2" "$RUNNER_TEMP/data.json")"
+            if [ "$out" != "Hello jj2!" ]; then
+              echo "::error::Smoke test failed for $dist: got '$out'"
+              exit 1
+            fi
+          done
+
+      - name: Publish to PyPI
+        run: uv publish
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=""
+          case "$TAG" in *a[0-9]*|*b[0-9]*|*rc[0-9]*) prerelease="--prerelease" ;; esac
+          gh release create --verify-tag --generate-notes $prerelease "$TAG" dist/*.whl dist/*.tar.gz

@@ -55,10 +55,10 @@ $ uv tool install jj2cli
 ### Basic usage
 ```sh
 # render config from template config.j2
-$ j2 config.j2 config.json -o config
+$ jj2 config.j2 config.json -o config
 
 # render using yaml data from stdin
-$ wget -O - http://example.com/config.yml | j2 --format=yml config.j2
+$ wget -O - http://example.com/config.yml | jj2 --format=yml config.j2
 ```
 
 For an extensive list of examples, see [docs/examples.md](https://github.com/m000/jj2cli/blob/master/docs/examples.md).
@@ -140,7 +140,7 @@ key path.
 
 
 ## Reference
-`j2` accepts the following arguments:
+`jj2` accepts the following arguments:
 
 * `template`: Jinja2 template file to render
 * `data`: one or more data specs, `[dest=]path[:format]`.

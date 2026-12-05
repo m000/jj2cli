@@ -29,8 +29,3 @@ CONTEXT_FORMATS_ALIASES = dict(itertools.chain(
         zip(CONTEXT_FORMATS, CONTEXT_FORMATS),
         filter(lambda t: t[1] in CONTEXT_FORMATS, [('yml', 'yaml')])
 ))
-
-# Supported formats for outputting template dependencies.
-DEPENDENCIES_OUTPUT_FORMATS = ['make', 'json', 'yaml', 'delim']
-if yaml_load is None:
-    DEPENDENCIES_OUTPUT_FORMATS.remove('yaml')

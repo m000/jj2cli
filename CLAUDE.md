@@ -75,6 +75,20 @@ use `git commit --fixup=<sha>` and squash it with `git rebase --autosquash` befo
 - Import rarely used helper modules whole, and name them at the call site:
   `import itertools`, then `itertools.chain(...)`; the same for `functools`. Import common
   names directly: `from pathlib import Path`, `from dataclasses import dataclass`.
+- Prefer `match` to chains of `if`/`elif` or nested `if`s where possible. When the cases do
+  not cover all values, end with a catch-all case that raises `NotImplementedError`, marked
+  `# pragma: nocover` so that coverage does not count it (one word, so it is easy to grep):
+
+      match fmt:
+          case 'json':
+              data = json.load(stream)
+          case 'yaml' | 'yml':
+              data = yaml_load(stream)
+          case _:  # pragma: nocover
+              raise NotImplementedError(fmt)
+
+- Use the walrus operator (`:=`) where possible, so that a value used by an `if` does not
+  need its own line before it: `if (m := pattern.match(text)) is not None:`.
 - Mark code that is not obvious with an `NB:` comment: code that depends on a less commonly
   used feature, or where it is not clear how or why it works. Indent continuation lines, and
   link to documentation when it helps:

@@ -10,7 +10,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+import yaml
+
 from .context import nest
+from .errors import JJ2Error
 from .defaults import CONTEXT_FORMATS_ALIASES, yaml_load
 
 # A context destination: Python-style names, separated by dots (app.host).
@@ -105,19 +108,13 @@ class InputData:
         Without one, the data must be a mapping. An empty YAML file gives {}.
         """
         fmt = self._fmt if self._fmt is not None else fallback_format
-        match self._iostr:
-            case Path() as path:
-                try:
-                    text = path.read_text()
-                except FileNotFoundError:
-                    if ignore_missing:
-                        return {}
-                    raise
-            case None:  # The ENV format reads no input.
-                text = ''
-            case stream:
-                text = stream.read()
-        data = getattr(self, f'_parse_{fmt}')(text)
+        try:
+            text = self._read()
+        except FileNotFoundError:
+            if ignore_missing:
+                return {}
+            raise
+        data = self._load(fmt, text)
         if data is None:  # An empty YAML file.
             data = {}
         if self._ctx_dst:
@@ -126,10 +123,38 @@ class InputData:
             case Mapping():
                 return data
             case _:
-                raise ValueError(
+                raise JJ2Error(
                     f'{self.source}: the top level is a {type(data).__name__}, not a mapping. '
                     f'Give it a key with a context destination: name={self.source}'
                 )
+
+    def _read(self):
+        """The text of the data: from the file, from stdin, or none for ENV."""
+        match self._iostr:
+            case Path() as path:
+                try:
+                    return path.read_text()
+                except UnicodeDecodeError as e:
+                    message = f'{self.source}: not valid {e.encoding} text ({e.reason})'
+                    raise JJ2Error(message) from e
+            case None:  # The ENV format reads no input.
+                return ''
+            case stream:
+                return stream.read()
+
+    def _load(self, fmt, text):
+        """Parses the text in the given format. Errors name the source."""
+        try:
+            return getattr(self, f'_parse_{fmt}')(text)
+        except yaml.MarkedYAMLError as e:
+            # NB: PyYAML's message spans several lines, with the faulty line and a
+            #   ^ under the error. Its fields give the same in one line.
+            where = self.source
+            if (mark := e.problem_mark) is not None:
+                where += f':{mark.line + 1}:{mark.column + 1}'
+            raise JJ2Error(f'{where}: {e.problem}') from e
+        except (ValueError, configparser.Error, yaml.YAMLError) as e:
+            raise JJ2Error(f"{self.source}: {' '.join(str(e).split())}") from e
 
     def _parse_ENV(self, _text):
         """Loads data from shell environment.
@@ -160,7 +185,7 @@ class InputData:
                     d[k].pop('__name__', None)
                 return d
         ini = MyConfigParser()
-        ini.read_string(text)
+        ini.read_string(text, source=self.source)
         return ini.as_dict()
 
     def _parse_json(self, text):

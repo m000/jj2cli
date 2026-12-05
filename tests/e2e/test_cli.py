@@ -1,9 +1,8 @@
 """Command-line options."""
 
-import jinja2
 import pytest
 
-from helpers import EXIT_OK, EXIT_USAGE, cases
+from helpers import EXIT_ERROR, EXIT_OK, EXIT_USAGE, cases
 
 
 @pytest.fixture
@@ -18,8 +17,9 @@ def nginx(resources):
 
 def test_missing_data_file_is_an_error(jj2, nginx):
     template, data, _ = nginx
-    with pytest.raises(FileNotFoundError, match='missing.json'):
-        jj2(template, data, 'missing.json')
+    result = jj2(template, data, 'missing.json')
+    assert result.exit_code == EXIT_ERROR
+    assert 'missing.json: No such file or directory' in result.stderr
 
 
 @pytest.mark.parametrize('option', ['-I', '--ignore-missing'])
@@ -32,8 +32,9 @@ def test_ignore_missing(jj2, nginx, option):
 def test_undefined_strict(jj2, tmp_path, options):
     (tmp_path / 'template.j2').write_text('XXX{{ undefined_var }}XXX')
     (tmp_path / 'data.json').write_text('{}')
-    with pytest.raises(jinja2.UndefinedError, match='undefined_var'):
-        jj2(*options, 'template.j2', 'data.json')
+    result = jj2(*options, 'template.j2', 'data.json')
+    assert result.exit_code == EXIT_ERROR
+    assert "'undefined_var' is undefined" in result.stderr
 
 
 @pytest.mark.parametrize(

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from helpers import cases
+from jj2cli.errors import JJ2Error
 from jj2cli.parsers import DataSpec, InputData, InputDataType, parse_dataspec
 
 
@@ -85,7 +86,7 @@ def test_input_data_parse(text, fmt, dest, expected):
 def test_input_data_parse_not_a_mapping(text, fmt, kind):
     data = InputData(io.StringIO(text), fmt, source='list.json')
     message = f'list.json: the top level is a {kind}, not a mapping'
-    with pytest.raises(ValueError, match=message) as excinfo:
+    with pytest.raises(JJ2Error, match=message) as excinfo:
         data.parse()
     assert 'name=list.json' in str(excinfo.value)
 

@@ -1,13 +1,12 @@
 """Data formats: detection by extension, fallback, override, stdin."""
 
-import configparser
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
-from helpers import cases
+from helpers import EXIT_ERROR, cases
 
 # The env format has no sections, so it has its own template.
 TEMPLATES = {
@@ -100,8 +99,9 @@ def test_default_fallback_is_ini(jj2, resources, tmp_path):
 @pytest.mark.parametrize('fmt', ['env', 'json', 'yaml'])
 def test_default_fallback_rejects_other_formats(jj2, resources, tmp_path, fmt):
     data = copy_as(make_case(resources, fmt).data, tmp_path / 'data')
-    with pytest.raises(configparser.MissingSectionHeaderError, match='no section headers'):
-        jj2(resources / 'tpl' / 'nginx.conf.j2', data)
+    result = jj2(resources / 'tpl' / 'nginx.conf.j2', data)
+    assert result.exit_code == EXIT_ERROR
+    assert 'no section headers' in result.stderr
 
 
 @pytest.mark.parametrize(

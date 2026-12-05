@@ -2,7 +2,7 @@
 
 import pytest
 
-from helpers import EXIT_USAGE, cases
+from helpers import EXIT_ERROR, EXIT_USAGE, cases
 
 
 @pytest.fixture
@@ -69,6 +69,7 @@ def test_empty_yaml_file(jj2, files):
 def test_list_needs_dest(jj2, files):
     (files / 'list.json').write_text('[1, 2]')
     (files / 'template.j2').write_text("{{ items | join(',') }}")
-    with pytest.raises(ValueError, match='list.json: the top level is a list'):
-        jj2('template.j2', 'list.json')
+    result = jj2('template.j2', 'list.json')
+    assert result.exit_code == EXIT_ERROR
+    assert 'list.json: the top level is a list' in result.stderr
     assert jj2('template.j2', 'items=list.json').stdout == '1,2'

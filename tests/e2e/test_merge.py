@@ -1,7 +1,8 @@
 """Merging several data sources into one context."""
 
-import jinja2
 import pytest
+
+from helpers import EXIT_ERROR
 
 
 @pytest.fixture
@@ -19,5 +20,6 @@ def test_null_removes_key(jj2, tmp_path, sources):
 
 def test_null_key_is_undefined(jj2, tmp_path, sources):
     (tmp_path / 'template.j2').write_text('{{ port }}')
-    with pytest.raises(jinja2.UndefinedError, match="'port' is undefined"):
-        jj2('template.j2', *sources)
+    result = jj2('template.j2', *sources)
+    assert result.exit_code == EXIT_ERROR
+    assert "'port' is undefined" in result.stderr

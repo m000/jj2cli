@@ -53,7 +53,10 @@ build-backend = "uv_build"
 # pytest ############################################################
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-ra", "--strict-markers"]
+strict = true  # Strict markers, config, xfail and parametrize ids.
+addopts = [
+  "-ra",  # Short summary of all outcomes except passed.
+]
 
 # ruff ##############################################################
 [tool.ruff]

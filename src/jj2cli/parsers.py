@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .context import nest
-from .defaults import CONTEXT_FORMATS, CONTEXT_FORMATS_ALIASES, yaml_load
+from .defaults import CONTEXT_FORMATS_ALIASES, yaml_load
 
 # A context destination: Python-style names, separated by dots (app.host).
 DEST_PATTERN = re.compile(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*')
@@ -96,17 +96,6 @@ class InputData:
 
     def __repr__(self):
         return f'{type(self).__name__}({self.source}, {self._fmt}, {self._ctx_dst})'
-
-    @property
-    def fmt(self):
-        return self._fmt
-
-    @fmt.setter
-    def set_fmt(self, v):
-        if v in CONTEXT_FORMATS:
-            self._fmt = v
-        else:
-            raise ValueError("Invalid format %s." % v)
 
     def parse(self, ignore_missing=False, fallback_format='ini'):
         """Reads and parses the data of the object.

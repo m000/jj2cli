@@ -15,7 +15,9 @@ __pycache__/
 # Python Utils
 .coverage
 /htmlcov/
-/.tox/
+/.venv/
+.pytest_cache/
+.ruff_cache/
 
 # IDE Projects
 .idea

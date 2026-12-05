@@ -1,59 +1,44 @@
-PYPACKAGE=jj2cli
-TOX_QUICKTEST=py3.10-pyyaml6
-TOX_LINTTEST=lint
+UV ?= uv
 
-.PHONY: help all clean test test-lint test-tox test-tox-quick test-pytest test-pytest-cover
+# Python versions for test-all. Keep in sync with the CI matrix and the classifiers.
+PYTHON_TEST_VERSIONS ?= 3.12 3.13 3.14
+PYTHON_TEST_TARGETS = $(addprefix test-,$(PYTHON_TEST_VERSIONS))
+
+.PHONY: help sync test test-cov test-all lint format format-check check build clean FORCE
 
 help:			##- Show this help.
 	@sed -e '/#\{2\}-/!d; s/\\$$//; s/:[^#\t]*/:/; s/#\{2\}- *//' $(MAKEFILE_LIST)
 
-all:
-	@echo no default action
+sync:			##- Create or update the development environment.
+	$(UV) sync
 
-# Package
-clean:
-	@rm -rf build/ dist/ *.egg-info/ README.md README.rst
-	@pip install -e .  # have to reinstall because we are using self
-README.md: $(shell find src/) $(wildcard misc/_doc/**)
-	@python misc/_doc/README.py | python j2cli/__init__.py -f json -o $@ misc/_doc/README.md.j2
+test:			##- Run the test suite.
+	$(UV) run pytest
 
+test-cov:		##- Run the test suite with a coverage report.
+	$(UV) run pytest --cov=jj2cli --cov-report=term-missing
 
-.PHONY: build check-pyenv install-pyenv publish-test publish
-build: README.md
-	@./setup.py build sdist bdist_wheel
-publish-test: README.md
-	@twine upload --repository pypitest dist/*
-publish: README.md
-	@twine upload dist/*
+# Pattern rules do not apply to .PHONY targets, so test-% uses FORCE instead.
+test-%: FORCE		##- Run the tests on Python version %, e.g. make test-3.13.
+	$(UV) run --isolated -p $* pytest -q
 
-check-pyenv:
-ifeq ($(VIRTUAL_ENV),)
-	$(error Not in a virtualenv)
-else
-	@printf "Installing in %s.\n" "$(VIRTUAL_ENV)"
-endif
+test-all: $(PYTHON_TEST_TARGETS)		##- Run the tests on all PYTHON_TEST_VERSIONS (parallel: make -j -O test-all).
 
-test-lint:		##- Run configured linters.
-	prospector
+lint:			##- Run the linter.
+	$(UV) run ruff check
 
-test-tox:		##- Run all Tox tests.
-	tox
+format:			##- Format the code.
+	$(UV) run ruff format
 
-test-tox-quick:		##- Run test only for the TOX_QUICKTEST profile.
-	tox -e $(TOX_QUICKTEST)
+format-check:		##- Check the code format without changes.
+	$(UV) run ruff format --check
 
-test-tox-lint:		##- Run configured linters via Tox.
-	tox -e $(TOX_LINTTEST)
+check: lint test		##- Run the linter and the tests.
 
-test-pytest:
-	pytest
+build:			##- Build the sdist and the wheel into dist/.
+	$(UV) build
 
-#test-nose-cover:		## Use pytest to produce a test coverage report.
-	#nosetests --with-coverage  --cover-package $(PYPACKAGE)
-	 #75 $(COVERAGE_XML): .coveragerc
- #76     pytest --cov-report xml:$(@) --cov=.
+clean:			##- Remove build and test artifacts.
+	rm -rf build/ dist/ .pytest_cache/ .ruff_cache/ .coverage htmlcov/
 
-test: test-lint test-tox test-nose			##- Run all linters and tests.
-
-install-pyenv: check-pyenv		##- Install to the current virtualenv.
-	pip install -e .
+FORCE:

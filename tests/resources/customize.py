@@ -7,27 +7,27 @@ def j2_environment_params():
     """ Extra parameters for the Jinja2 Environment """
     # Jinja2 Environment configuration
     # http://jinja.pocoo.org/docs/2.10/api/#jinja2.Environment
-    return dict(
+    return {
         # Just some examples
 
         # Change block start/end strings
-        block_start_string='<%',
-        block_end_string='%>',
+        'block_start_string': '<%',
+        'block_end_string': '%>',
         # Change variable strings
-        variable_start_string='<<',
-        variable_end_string='>>',
+        'variable_start_string': '<<',
+        'variable_end_string': '>>',
         # Remove whitespace around blocks
-        trim_blocks=True,
-        lstrip_blocks=True,
+        'trim_blocks': True,
+        'lstrip_blocks': True,
         # Enable line statements:
         # http://jinja.pocoo.org/docs/2.10/templates/#line-statements
-        line_statement_prefix='#',
+        'line_statement_prefix': '#',
         # Keep \n at the end of a file
-        keep_trailing_newline=True,
+        'keep_trailing_newline': True,
         # Enable custom extensions
         # http://jinja.pocoo.org/docs/2.10/extensions/#jinja-extensions
-        extensions=('jinja2.ext.i18n',),
-    )
+        'extensions': ('jinja2.ext.i18n',),
+    }
 
 
 def j2_environment(env):
@@ -54,10 +54,10 @@ def extra_filters():
 
         Returns: dict(name = function)
     """
-    return dict(
+    return {
         # Example: {{ var | parentheses }}
-        parentheses=lambda t: '(' + t + ')',
-    )
+        'parentheses': lambda t: '(' + t + ')',
+    }
 
 
 def extra_tests():
@@ -65,9 +65,9 @@ def extra_tests():
 
         Returns: dict(name = function)
     """
-    return dict(
+    return {
         # Example: {% if a|int is custom_odd %}odd{% endif %}
-        custom_odd=lambda n: bool(n % 2)
-    )
+        'custom_odd': lambda n: bool(n % 2)
+    }
 
 # {% endraw %}

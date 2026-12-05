@@ -4,7 +4,6 @@ import logging
 import os
 import sys
 from functools import reduce
-from importlib.machinery import SourceFileLoader
 
 import jinja2
 import jinja2.loaders
@@ -13,7 +12,7 @@ import jinja2.meta
 from . import __version__, filters, parsers
 from .customize import CustomizationModule
 from .defaults import CONTEXT_FORMATS
-from .render import Jinja2TemplateRenderer
+from .render import Jinja2TemplateRenderer, load_python_file
 
 # available log levels, adjusted with -v at command line
 LOGLEVELS = [logging.ERROR, logging.WARNING, logging.INFO, logging.DEBUG]
@@ -85,7 +84,7 @@ def render_command(argv):
     # Customization
     if args.customize is not None:
         customize = CustomizationModule(
-            SourceFileLoader('customize-module', args.customize).load_module()
+            load_python_file(args.customize, 'customize-module')
         )
     else:
         customize = CustomizationModule(None)

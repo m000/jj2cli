@@ -1,8 +1,9 @@
+import importlib.util
 import inspect
 import io
 import logging
 import os
-from importlib.machinery import SourceFileLoader
+import sys
 
 import jinja2
 import jinja2.loaders
@@ -10,6 +11,21 @@ import jinja2.meta
 
 from . import filters
 from .defaults import JINJA2_ENABLED_EXTENSIONS
+
+
+def load_python_file(path, name):
+    """ Load a Python file as a new module, and return the module.
+
+    The module is executed again on each call, also when a module with the
+    same name has been loaded before.
+    """
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError("Cannot load Python file: %s" % path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 class FilePathLoader(jinja2.BaseLoader):
@@ -74,7 +90,7 @@ class Jinja2TemplateRenderer:
         self.register_tests(self._import_functions(filename))
 
     def _import_functions(self, filename):
-        m = SourceFileLoader('imported-funcs', filename).load_module() 
+        m = load_python_file(filename, 'imported-funcs')
         return dict((name, func) for name, func in inspect.getmembers(m) if inspect.isfunction(func))
 
     def render(self, template_path, context):

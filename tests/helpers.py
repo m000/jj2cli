@@ -4,6 +4,11 @@ import itertools
 
 import pytest
 
+# Exit codes of jj2.
+EXIT_OK = 0
+EXIT_ERROR = 1  # The run failed: data, template or output.
+EXIT_USAGE = 2  # Wrong usage: argparse errors.
+
 
 def cases(dict_cases=None, /, **named_cases):
     """Specify pytest parametrization values and ids together.

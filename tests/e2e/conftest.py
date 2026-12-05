@@ -26,7 +26,8 @@ def jj2(monkeypatch, capsys, tmp_path):
     `stdin` is the text that jj2 reads from standard input. `env` sets extra
     environment variables. The current directory is `tmp_path`.
 
-    Exceptions that jj2 does not handle are raised to the test.
+    The exit code is what the console script would exit with, also when
+    argparse exits. Exceptions that jj2 does not handle are raised to the test.
     """
     monkeypatch.chdir(tmp_path)
 
@@ -35,7 +36,10 @@ def jj2(monkeypatch, capsys, tmp_path):
         monkeypatch.setattr(sys, 'stdin', io.StringIO(stdin))
         for name, value in (env or {}).items():
             monkeypatch.setenv(name, value)
-        exit_code = jj2cli.render()
+        try:
+            exit_code = jj2cli.render()
+        except SystemExit as e:  # argparse: -h, --version, usage errors.
+            exit_code = e.code
         out, err = capsys.readouterr()
         return Result(exit_code, out, err)
 

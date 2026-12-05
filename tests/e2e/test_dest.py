@@ -2,7 +2,7 @@
 
 import pytest
 
-from helpers import cases
+from helpers import EXIT_USAGE, cases
 
 
 @pytest.fixture
@@ -50,6 +50,7 @@ def test_dest_environment(jj2, files):
 def test_unknown_format_is_an_error(jj2, files):
     (files / 'template.j2').write_text('{{ name }}')
     result = jj2('template.j2', 'data.json:jsn')
+    assert result.exit_code == EXIT_USAGE
     assert "unknown format 'jsn'" in result.stderr
 
 

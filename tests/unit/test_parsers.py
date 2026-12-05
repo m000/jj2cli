@@ -1,12 +1,14 @@
 """Unit tests for jj2cli.parsers."""
 
+import gc
 import io
+import warnings
 from pathlib import Path
 
 import pytest
 
 from helpers import cases
-from jj2cli.parsers import DataSpec, InputData, parse_dataspec
+from jj2cli.parsers import DataSpec, InputData, InputDataType, parse_dataspec
 
 
 @pytest.mark.parametrize(
@@ -107,3 +109,15 @@ def test_input_data_parse_not_a_mapping(text, fmt, kind):
 )
 def test_parse_env(text, expected):
     assert InputData(io.StringIO(text), 'env').parse() == expected
+
+
+def test_input_data_closes_file(tmp_path):
+    """The file of a data spec is closed after reading: no ResourceWarning."""
+    (tmp_path / 'data.json').write_text('{"a": 1}')
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter('always', ResourceWarning)
+        data = InputDataType()(str(tmp_path / 'data.json'))
+        assert data.parse() == {'a': 1}
+        del data
+        gc.collect()
+    assert [w for w in caught if issubclass(w.category, ResourceWarning)] == []

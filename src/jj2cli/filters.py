@@ -1,22 +1,11 @@
 """ Additional Jinja2 filters """
 import os
 import re
-import sys
+from shlex import quote as sh_quote
+from shutil import which
+
 from jinja2 import is_undefined, pass_context
 
-if sys.version_info >= (3,0):
-    from shutil import which      # pylint: disable=import-error
-elif sys.version_info >= (2,5):
-    from shutilwhich import which # pylint: disable=import-error
-else:
-    assert False, "Unsupported Python version: %s" % sys.version_info
-
-if sys.version_info >= (3,3):
-    from shlex import quote as sh_quote
-elif sys.version_info >= (2,7):
-    from pipes import quote as sh_quote
-else:
-    assert False, "Unsupported Python version: %s" % sys.version_info
 
 def docker_link(value, fmt='{addr}:{port}'):
     """ Given a Docker Link environment variable value, format it into something else.

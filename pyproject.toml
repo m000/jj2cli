@@ -54,6 +54,7 @@ build-backend = "uv_build"
 # pytest ############################################################
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]  # For tests/helpers.py.
 strict = true  # Strict markers, config, xfail and parametrize ids.
 addopts = [
   "-ra",  # Short summary of all outcomes except passed.
@@ -64,6 +65,7 @@ addopts = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+src = ["src", "tests"]  # First-party imports: jj2cli, and helpers from tests/.
 extend-exclude = [
   "#*.py",  # Convention: unversioned scratch files, never linted.
 ]

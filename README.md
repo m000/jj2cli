@@ -101,20 +101,43 @@ Here is a simple example illustrating how context squashing works:
      ```
 
 ### Loading data as a context subtree
-By default, loaded data are squashed with the top-level context. However, this
-may not always be desired, especially when . E.g., when you load all the environment variables
-from the shell, the variables may overwri
+By default, the data from each source is squashed into the top level of the
+context. Sources with overlapping keys, or with many keys, such as the
+environment variables, can instead be put under a key. Each data source is
+given as a *data spec*:
 
-For this, jj2cli supports attaching the data from a
-source under a variable of the top-level context.
+    [dest=]path[:format]
+
+  * `path`: a data file, or `-` (or nothing) for stdin.
+  * `format`: overrides the format given by the file extension, e.g. `settings.cfg:ini`.
+  * `dest`: the *context destination*, a key or a dotted key path to put the data
+    under, e.g. `web=nginx.json` or `app.host=host.yaml`. The part before the first
+    `=` is a destination only if it is a dotted name, so a path like `./a=b.json`
+    still works.
+
+| Data spec | Where the data goes |
+|---|---|
+| `nginx.json` | the top level |
+| `web=nginx.json` | under `web`: `{{ web.hostname }}` |
+| `app.host=host.yaml` | under `app.host`, squashed with the other data under `app` |
+| `settings.cfg:ini` | the top level, read as INI |
+| `web=-:json` | under `web`, read as JSON from stdin |
+| `env=:ENV` | under `env`, from the environment variables |
+
+> [!TIP]
+> In zsh, pressing <kbd>Tab</kbd> after `dest=` does not complete the path by
+> default, because zsh treats `web=ngi` as a single word. Add
+> `setopt magic_equal_subst` to your `~/.zshrc` to complete after `=`, or
+> complete the path first and then add `dest=` in front of it. bash completes
+> after `=` without any setup.
 
 
 ## Reference
 `j2` accepts the following arguments:
 
 * `template`: Jinja2 template file to render
-* `data`: (optional) path to the data used for rendering.
-    The default is `-`: use stdin. Specify it explicitly when using env!
+* `data`: one or more data specs, `[dest=]path[:format]`.
+    See [Loading data as a context subtree](#loading-data-as-a-context-subtree).
 
 Options:
 

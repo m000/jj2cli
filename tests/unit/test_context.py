@@ -6,7 +6,7 @@ import logging
 import pytest
 
 from helpers import cases
-from jj2cli.context import dict_squash
+from jj2cli.context import dict_squash, nest
 
 
 @pytest.mark.parametrize(
@@ -88,3 +88,16 @@ def test_dict_squash_no_warning(caplog, base, update):
     caplog.set_level(logging.WARNING)
     dict_squash(base, update)
     assert caplog.records == []
+
+
+@pytest.mark.parametrize(
+    ('dest', 'value', 'expected'),
+    cases(
+        one_key=('a', 1, {'a': 1}),
+        dotted=('a.b.c', 1, {'a': {'b': {'c': 1}}}),
+        dict_value=('a.b', {'x': 1}, {'a': {'b': {'x': 1}}}),
+        list_value=('items', [1, 2], {'items': [1, 2]}),
+    ),
+)
+def test_nest(dest, value, expected):
+    assert nest(dest, value) == expected

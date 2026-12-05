@@ -30,10 +30,6 @@ CONTEXT_FORMATS_ALIASES = dict(itertools.chain(
         filter(lambda t: t[1] in CONTEXT_FORMATS, [('yml', 'yaml')])
 ))
 
-# Variables for parsing dataspecs.
-DATASPEC_SEP = ':'
-DATASPEC_COMPONENTS_MAX = 3
-
 # Supported formats for outputting template dependencies.
 DEPENDENCIES_OUTPUT_FORMATS = ['make', 'json', 'yaml', 'delim']
 if yaml_load is None:

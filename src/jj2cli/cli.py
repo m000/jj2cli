@@ -10,6 +10,7 @@ import jinja2.loaders
 import jinja2.meta
 
 from . import __version__, filters, parsers
+from .context import dict_squash
 from .customize import CustomizationModule
 from .defaults import CONTEXT_FORMATS
 from .render import Jinja2TemplateRenderer, load_python_file
@@ -93,7 +94,7 @@ def render_command(argv):
     data = [d.parse(ignore_missing=args.ignore_missing, fallback_format=args.fallback_format) for d in args.data]
 
     # Squash data into a single context.
-    context = reduce(parsers.dict_squash, data, {})
+    context = reduce(dict_squash, data, {})
 
     # Apply final customizations.
     context = customize.alter_context(context)

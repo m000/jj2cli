@@ -80,3 +80,52 @@ use `git commit --fixup=<sha>` and squash it with `git rebase --autosquash` befo
 
       # XXX: Reads the whole data file into memory. Remove this marker when data
       #   files are parsed as streams.
+
+## Tests
+
+The suite uses pytest. Run it with `make test`, or `make test-all` for all supported Python
+versions.
+
+### Layout
+
+    tests/
+        conftest.py     # fixtures for all tests
+        resources/      # shared inputs and expected outputs
+        e2e/            # end-to-end tests
+            conftest.py # the jj2 fixture
+        unit/           # unit tests
+
+- Tests are in `tests/`, outside the package. Test files do not import each other; shared
+  code goes in a `conftest.py`. pytest runs with `--import-mode=importlib`, so the test
+  directories have no `__init__.py`, and `e2e/` and `unit/` can have files with the same name.
+- End-to-end tests (`tests/e2e/`) run jj2 through the `jj2` fixture, and do not import
+  jj2cli modules. Name their files after the behaviour they test: `test_formats.py`,
+  `test_customize.py`.
+- Unit tests (`tests/unit/`) test one module and do not run the CLI. Name their files after
+  the module: `test_<module>.py`.
+- Write inputs of a few lines inline in the test, to `tmp_path`. Put inputs that several
+  tests use, realistic templates, and expected outputs (golden files) in `tests/resources/`.
+
+### Style
+
+- Use test functions, `assert` and fixtures. Do not use `unittest.TestCase` or `setUp`.
+- Test one case per test. For a set of similar cases, use `@pytest.mark.parametrize` with
+  readable `ids`, not a loop or several cases in one function.
+- Check exceptions with `pytest.raises(SomeError, match=...)`.
+- Do not change global state by hand (`os.chdir`, `os.environ`, `sys.stdin`). Use the
+  fixtures below, which undo their changes when the test ends.
+
+### Fakes and mocks
+
+- Prefer real inputs to fakes: files in `tmp_path`, environment variables, a `PATH` that
+  points to a directory with test executables.
+- Use `monkeypatch` to change state: environment variables, the current directory, stdin,
+  or an attribute set to a real value.
+- Use `mocker` (`pytest-mock`) to check calls: `mocker.spy` to keep the real function,
+  `mocker.patch(..., autospec=True)` to replace it.
+- Do not use `unittest.mock.patch` directly.
+
+### Bug fixes
+
+- Put a bug fix and the test that shows the bug in the same commit. The test must fail
+  without the fix; say so in the commit body.

@@ -1,22 +1,19 @@
 """Building the template context from the parsed data sources."""
-from typing import Mapping
+
+from collections.abc import Mapping
 
 
-def dict_squash(d, u):
-    """ Squashes contents of u on d.
-    :param d: Dictionary to be updated.
-    :type dict: dict
-    :param u: Dictionary with updates to be applied.
-    :type dict: dict
-    :return: Updated version of d.
-    :rtype: dict
+def dict_squash(base: Mapping, update: Mapping) -> dict:
+    """Merge `update` into a copy of `base`, and return the copy.
+
+    Later values win, and dicts are merged recursively. Neither argument is
+    changed: dicts from `update` are copied, lists and scalars are not.
     """
-    for k, v in u.items():
-        dv = d.get(k, {})
-        if not isinstance(dv, Mapping):
-            d[k] = v
-        elif isinstance(v, Mapping):
-            d[k] = dict_squash(dv, v)
+    merged = dict(base)
+    for key, value in update.items():
+        if isinstance(value, Mapping):
+            old = merged.get(key)
+            merged[key] = dict_squash(old if isinstance(old, Mapping) else {}, value)
         else:
-            d[k] = v
-    return d
+            merged[key] = value
+    return merged

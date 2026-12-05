@@ -3,7 +3,7 @@
 import jinja2
 import pytest
 
-from helpers import cases
+from helpers import EXIT_OK, EXIT_USAGE, cases
 
 
 @pytest.fixture
@@ -47,3 +47,28 @@ def test_undefined(jj2, tmp_path, mode, expected):
     (tmp_path / 'template.j2').write_text('XXX{{ undefined_var }}XXX')
     (tmp_path / 'data.json').write_text('{}')
     assert jj2('--undefined', mode, 'template.j2', 'data.json').stdout == expected
+
+
+@pytest.mark.parametrize(
+    ('args', 'exit_code', 'stream', 'text'),
+    cases(
+        help=(['-h'], EXIT_OK, 'stdout', 'usage: jj2'),
+        version=(['--version'], EXIT_OK, 'stdout', 'jj2cli '),
+        missing_argument=(
+            ['template.j2'],
+            EXIT_USAGE,
+            'stderr',
+            'the following arguments are required',
+        ),
+        unknown_option=(
+            ['--no-such-option', 't.j2', 'd.json'],
+            EXIT_USAGE,
+            'stderr',
+            'unrecognized arguments',
+        ),
+    ),
+)
+def test_exit_codes(jj2, args, exit_code, stream, text):
+    result = jj2(*args)
+    assert result.exit_code == exit_code
+    assert text in getattr(result, stream)

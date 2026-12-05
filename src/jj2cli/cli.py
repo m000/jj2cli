@@ -127,10 +127,9 @@ def render_command(argv):
 
 def render():
     """ CLI entry point for rendering templates. """
-    try:
-        output = render_command(sys.argv)
-    except SystemExit:
-        return 1
+    # NB: argparse ends the run with SystemExit for -h, --version (code 0) and
+    #   usage errors (code 2). It is not caught, so the code reaches the shell.
+    output = render_command(sys.argv)
     outstream = getattr(sys.stdout, 'buffer', sys.stdout)
     outstream.write(output)
     return 0

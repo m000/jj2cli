@@ -43,6 +43,7 @@ jj2dep = "jj2cli:dependencies"
 dev = [
   "pytest>=9",
   "pytest-cov>=7",
+  "pytest-mock>=3.14",
   "ruff>=0.17",
 ]
 
@@ -56,6 +57,7 @@ testpaths = ["tests"]
 strict = true  # Strict markers, config, xfail and parametrize ids.
 addopts = [
   "-ra",  # Short summary of all outcomes except passed.
+  "--import-mode=importlib",  # Test files with the same name in e2e/ and unit/, no __init__.py.
 ]
 
 # ruff ##############################################################

@@ -26,7 +26,7 @@ And you have a JSON file with the data, `nginx.json`:
 This is how you render it into a working configuration file:
 
 ```bash
-$ j2 -f json nginx.j2 nginx.json > nginx.conf
+$ jj2 -f json nginx.j2 nginx.json > nginx.conf
 ```
 
 The output is saved to `nginx.conf`:
@@ -51,13 +51,13 @@ Suppose, you have a very simple template, `person.xml`:
 <data><name>{{ name }}</name><age>{{ age }}</age></data>
 ```
 
-What is the easiest way to use j2 here?
+What is the easiest way to use jj2 here?
 Use environment variables in your bash script:
 
 ```bash
 $ export name=Andrew
 $ export age=31
-$ j2 /tmp/person.xml
+$ jj2 /tmp/person.xml
 <data><name>Andrew</name><age>31</age></data>
 ```
 
@@ -76,29 +76,29 @@ Password: {{ env("APP_PASSWORD") }}
 
 Compile a template using INI-file data source:
 
-    $ j2 config.j2 data.ini
+    $ jj2 config.j2 data.ini
 
 Compile using JSON data source:
 
-    $ j2 config.j2 data.json
+    $ jj2 config.j2 data.json
 
 Compile using YAML data source (requires PyYAML):
 
-    $ j2 config.j2 data.yaml
+    $ jj2 config.j2 data.yaml
 
 Compile using JSON data on stdin:
 
-    $ curl http://example.com/service.json | j2 --format=json config.j2
+    $ curl http://example.com/service.json | jj2 --format=json config.j2
 
 Compile using environment variables (hello Docker!):
 
-    $ j2 config.j2
+    $ jj2 config.j2
 
 Or even read environment variables from a file:
 
-    $ j2 --format=env config.j2 data.env
+    $ jj2 --format=env config.j2 data.env
 
 Or pipe it: (note that you'll have to use the "-" in this particular case):
 
-    $ j2 --format=env config.j2 - < data.env
+    $ jj2 --format=env config.j2 - < data.env
 

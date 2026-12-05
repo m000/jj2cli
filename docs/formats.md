@@ -28,8 +28,8 @@ Data file contents:
 
 Usage:
 
-    $ j2 config.j2 data.json -o config
-    $ j2 -f json config.j2 - < data.json > config
+    $ jj2 config.j2 data.json -o config
+    $ jj2 -f json config.j2 - < data.json > config
 
 
 ## YAML
@@ -44,8 +44,8 @@ nginx:
 
 Usage:
 
-    $ j2 config.j2 data.yaml -o config
-    $ j2 -f yaml config.j2 - < data.yaml > config
+    $ jj2 config.j2 data.yaml -o config
+    $ jj2 -f yaml config.j2 - < data.yaml > config
 
 
 ## INI
@@ -60,8 +60,8 @@ logs=/var/log/nginx/
 
 Usage:
 
-    $ j2 config.j2 data.ini -o config
-    $ j2 -f ini config.j2 - < data.ini > config
+    $ jj2 config.j2 data.ini -o config
+    $ jj2 -f ini config.j2 - < data.ini > config
 
 
 ## env
@@ -83,8 +83,8 @@ not expanded; use the template for that.
 
 Usage:
 
-    $ j2 config.j2 data.env -o config
-    $ j2 -f env config.j2 - < data.env > config
+    $ jj2 config.j2 data.env -o config
+    $ jj2 -f env config.j2 - < data.env > config
 
 
 ### From shell environment variables
@@ -93,5 +93,5 @@ Render directly from the current environment variable values:
 Usage:
 
     $ export NGINX_HOSTNAME=localhost NGINX_WEBROOT=/var/www/project NGINX_LOGS=/var/log/nginx/
-    $ env | j2 -f env config.j2 - > config
+    $ env | jj2 -f env config.j2 - > config
 

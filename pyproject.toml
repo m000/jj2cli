@@ -37,9 +37,7 @@ Issues = "https://github.com/m000/jj2cli/issues"
 Changelog = "https://github.com/m000/jj2cli/blob/master/CHANGELOG.md"
 
 [project.scripts]
-j2 = "jj2cli:render"  # temporarily keep the old entry point
 jj2 = "jj2cli:render"
-jj2dep = "jj2cli:dependencies"
 
 [dependency-groups]
 dev = [

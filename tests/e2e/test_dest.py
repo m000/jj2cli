@@ -51,3 +51,9 @@ def test_unknown_format_is_an_error(jj2, files):
     (files / 'template.j2').write_text('{{ name }}')
     result = jj2('template.j2', 'data.json:jsn')
     assert "unknown format 'jsn'" in result.stderr
+
+
+def test_dest_tilde(jj2, files):
+    """A ~ that the shell left alone, as zsh does after dest=, is expanded by jj2."""
+    (files / 'template.j2').write_text('{{ web.name }}')
+    assert jj2('template.j2', 'web=~/data.json', env={'HOME': str(files)}).stdout == 'web1'

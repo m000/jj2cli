@@ -65,6 +65,9 @@ use `git commit --fixup=<sha>` and squash it with `git rebase --autosquash` befo
 
 ## Code style
 
+- Import rarely used helper modules whole, and name them at the call site:
+  `import itertools`, then `itertools.chain(...)`; the same for `functools`. Import common
+  names directly: `from pathlib import Path`, `from dataclasses import dataclass`.
 - Mark code that is not obvious with an `NB:` comment: code that depends on a less commonly
   used feature, or where it is not clear how or why it works. Indent continuation lines, and
   link to documentation when it helps:

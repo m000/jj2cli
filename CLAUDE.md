@@ -63,6 +63,24 @@ Add a body when the reason for the change is not obvious from the subject.
 Do not make placeholder commits (`x`, `f`, `wip`). To correct an earlier commit,
 use `git commit --fixup=<sha>` and squash it with `git rebase --autosquash` before pushing.
 
+## Code style
+
+- Mark code that is not obvious with an `NB:` comment: code that depends on a less commonly
+  used feature, or where it is not clear how or why it works. Indent continuation lines, and
+  link to documentation when it helps:
+
+      # NB: pytest.param() bundles the values of one case with its id. Each item in
+      #   the argvalues list of parametrize can be a pytest.param() instead of a
+      #   plain tuple of values, so no separate ids= list is needed.
+      #   See: https://docs.pytest.org/en/stable/example/parametrize.html
+
+- Mark code with a known shortcoming with an `XXX:` comment, as a marker for a future fix.
+  Describe the problem, and the condition under which it is resolved and the marker can be
+  removed:
+
+      # XXX: Reads the whole data file into memory. Remove this marker when data
+      #   files are parsed as streams.
+
 ## Tests
 
 The suite uses pytest. Run it with `make test`, or `make test-all` for all supported Python

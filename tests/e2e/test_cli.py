@@ -34,7 +34,7 @@ def test_undefined_strict(jj2, tmp_path, options):
     (tmp_path / 'data.json').write_text('{}')
     result = jj2(*options, 'template.j2', 'data.json')
     assert result.exit_code == EXIT_ERROR
-    assert "'undefined_var' is undefined" in result.stderr
+    assert "template.j2:1: 'undefined_var' is undefined" in result.stderr
 
 
 @pytest.mark.parametrize(

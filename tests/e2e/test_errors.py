@@ -13,6 +13,10 @@ def files(tmp_path):
     (tmp_path / 'ok.j2').write_text('{{ name }}')
     (tmp_path / 'bad.j2').write_text('{{ name }\n')
     (tmp_path / 'undef.j2').write_text('line1\n{{ missing }}\n')
+    (tmp_path / 'div.j2').write_text('{{ 1 / 0 }}')
+    (tmp_path / 'sub').mkdir()
+    (tmp_path / 'sub' / 'inc.j2').write_text('x\n{% include "sub/part.j2" %}\n')
+    (tmp_path / 'sub' / 'part.j2').write_text('a\nb\n{{ missing }}\n')
     (tmp_path / 'ok.json').write_text('{"name": "x"}')
     (tmp_path / 'bad.json').write_text('{"name": "x",}')
     (tmp_path / 'bad.yaml').write_text('name: [x\n')
@@ -28,7 +32,9 @@ def files(tmp_path):
         missing_data_file=(['ok.j2', 'missing.json'], 'missing.json: No such file or directory'),
         missing_template=(['missing.j2', 'ok.json'], 'missing.j2: template not found'),
         template_syntax=(['bad.j2', 'ok.json'], "bad.j2:1: unexpected '}'"),
-        undefined=(['undef.j2', 'ok.json'], "'missing' is undefined"),
+        undefined=(['undef.j2', 'ok.json'], "undef.j2:2: 'missing' is undefined"),
+        undefined_in_include=(['sub/inc.j2', 'ok.json'], "sub/part.j2:3: 'missing' is undefined"),
+        python_error=(['div.j2', 'ok.json'], 'div.j2:1: ZeroDivisionError: division by zero'),
         # NB: The wording of JSON errors differs between Python versions.
         bad_json=(['ok.j2', 'bad.json'], 'bad.json: '),
         bad_yaml=(

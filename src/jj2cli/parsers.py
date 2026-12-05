@@ -1,14 +1,53 @@
+import argparse
 import configparser
 import json
 import logging
 import os
-import platform
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
-from .defaults import (CONTEXT_FORMATS, CONTEXT_FORMATS_ALIASES,
-                       DATASPEC_COMPONENTS_MAX, DATASPEC_SEP, yaml_load)
+from .context import nest
+from .defaults import CONTEXT_FORMATS, CONTEXT_FORMATS_ALIASES, yaml_load
+
+# A context destination: Python-style names, separated by dots (app.host).
+DEST_PATTERN = re.compile(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*')
+
+
+@dataclass(frozen=True)
+class DataSpec:
+    """The parts of a data spec, `[dest=]path[:format]`."""
+
+    path: Path | None  # None for stdin, and for the ENV format.
+    fmt: str | None  # None when neither the spec nor the extension gives a format.
+    dest: str | None  # None for the top level of the context.
+
+
+def parse_dataspec(spec: str) -> DataSpec:
+    """Split a data spec of the form `[dest=]path[:format]` into its parts.
+
+    The part before the first `=` is a destination only when it is a dotted
+    name, so `./a=b.json` is a path. An empty path or `-` is stdin. Without a
+    format, the format comes from the file extension.
+    """
+    dest, sep, rest = spec.partition('=')
+    if not (sep and DEST_PATTERN.fullmatch(dest)):
+        dest, rest = None, spec
+    # NB: Split at the last `:` only when the part after it cannot belong to a
+    #   path. This keeps Windows drive letters in the path: C:\data.json.
+    path, sep, fmt = rest.rpartition(':')
+    if not sep or '/' in fmt or '\\' in fmt:
+        path, fmt = rest, ''
+    path = Path(path) if path not in ('', '-') else None
+    match fmt:
+        case '' | '?':
+            fmt = CONTEXT_FORMATS_ALIASES.get(path.suffix[1:].lower()) if path else None
+        case known if known in CONTEXT_FORMATS_ALIASES:
+            fmt = CONTEXT_FORMATS_ALIASES[known]
+        case _:
+            raise ValueError(f'unknown format {fmt!r} in data spec {spec!r}')
+    return DataSpec(path, fmt, dest)
 
 
 class InputDataType:
@@ -34,38 +73,11 @@ class InputDataType:
         self._errors = errors
 
     def __call__(self, dspec):
-        # detect windows-style paths
-        # NB: In Windows, filenames matching ^[a-z]$ always require a directory
-        #     if the data spec has >1 components.
-        if DATASPEC_SEP == ':' and platform.system() == 'Windows':
-            m = re.match(r'^[a-z]:[^:]+', dspec, re.I)
-        else:
-            m = None
-
-        # parse supplied components
-        if m is None:
-            # normal case
-            dspec = dspec.rsplit(DATASPEC_SEP, DATASPEC_COMPONENTS_MAX-1)
-        else:
-            # matched windows drive at the start of the data spec
-            dspec = dspec[m.span()[1] + 1:]
-            dspec = [m.group(0)] + dspec.rsplit(DATASPEC_SEP, DATASPEC_COMPONENTS_MAX-2)
-
-        # pad missing components
-        dspec += (DATASPEC_COMPONENTS_MAX - len(dspec))*[None]
-
-        # post-process parsed components
-        path, fmt, ctx_dst = dspec
-        path = Path(path) if path not in ['', '-'] else None
-        if fmt in CONTEXT_FORMATS_ALIASES:
-            # forced format is case-sensitive
-            fmt = CONTEXT_FORMATS_ALIASES[fmt]
-        elif fmt in ['', '?', None] and path is not None and path.suffix[1:] in CONTEXT_FORMATS_ALIASES:
-            # file extensions are case-insensitive
-            fmt = CONTEXT_FORMATS_ALIASES[path.suffix[1:].lower()]
-        else:
-            fmt = None
-        ctx_dst = None if ctx_dst in ['', None] else None
+        try:
+            spec = parse_dataspec(dspec)
+        except ValueError as e:
+            raise argparse.ArgumentTypeError(str(e)) from e
+        path, fmt = spec.path, spec.fmt
 
         # check for formats that don't use file input
         if fmt == 'ENV' and path is not None:
@@ -91,7 +103,7 @@ class InputDataType:
                 # depending on # whether the -I flag has been specified.
                 iostr = e
 
-        return InputData(iostr, fmt, ctx_dst)
+        return InputData(iostr, fmt, spec.dest)
 
 
 class InputData:
@@ -121,13 +133,15 @@ class InputData:
         """Parses the data from the data stream of the object.
         If ignore_missing is set, missing files will produce and empty dict.
         If no format is set for the object, fallback_format is used.
+        With a context destination, the data is put under that key path.
         """
         fmt = self._fmt if self._fmt is not None else fallback_format
         if isinstance(self._iostr, FileNotFoundError):
             if ignore_missing is True:
                 return {}
             raise self._iostr
-        return getattr(self, '_parse_%s' % fmt)()
+        data = getattr(self, '_parse_%s' % fmt)()
+        return nest(self._ctx_dst, data) if self._ctx_dst else data
 
     def _parse_ENV(self):
         """Loads data from shell environment.

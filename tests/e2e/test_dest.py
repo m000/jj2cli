@@ -1,0 +1,53 @@
+"""Context destinations: dest=path[:format] puts a source under a key."""
+
+import pytest
+
+from helpers import cases
+
+
+@pytest.fixture
+def files(tmp_path):
+    """Data files for the destination tests."""
+    (tmp_path / 'data.json').write_text('{"name": "web1"}')
+    (tmp_path / 'base.yaml').write_text('app:\n  name: shop\n')
+    (tmp_path / 'host.yaml').write_text('name: host1\n')
+    (tmp_path / 'data.cfg').write_text('[server]\nport = 80\n')
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    ('template', 'sources', 'expected'),
+    cases(
+        dest=('{{ web.name }}', ['web=data.json'], 'web1'),
+        dotted_dest=(
+            '{{ app.name }} {{ app.host.name }}',
+            ['base.yaml', 'app.host=host.yaml'],
+            'shop host1',
+        ),
+        dest_and_format=('{{ web.server.port }}', ['web=data.cfg:ini'], '80'),
+        same_key_twice=(
+            '{{ a.name }} {{ b.name }}',
+            ['a=data.json', 'b=host.yaml'],
+            'web1 host1',
+        ),
+    ),
+)
+def test_dest(jj2, files, template, sources, expected):
+    (files / 'template.j2').write_text(template)
+    assert jj2('template.j2', *sources).stdout == expected
+
+
+def test_dest_stdin(jj2, files):
+    (files / 'template.j2').write_text('{{ web.name }}')
+    assert jj2('template.j2', 'web=-:json', stdin='{"name": "piped"}').stdout == 'piped'
+
+
+def test_dest_environment(jj2, files):
+    (files / 'template.j2').write_text('{{ env.MYVAR }}')
+    assert jj2('template.j2', 'env=:ENV', env={'MYVAR': 'test'}).stdout == 'test'
+
+
+def test_unknown_format_is_an_error(jj2, files):
+    (files / 'template.j2').write_text('{{ name }}')
+    result = jj2('template.j2', 'data.json:jsn')
+    assert "unknown format 'jsn'" in result.stderr

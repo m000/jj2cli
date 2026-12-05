@@ -1,5 +1,6 @@
 """Building the template context from the parsed data sources."""
 
+import functools
 import logging
 from collections.abc import Mapping
 
@@ -35,3 +36,8 @@ def dict_squash(base: Mapping, update: Mapping, *, _path: tuple = ()) -> dict:
         else:
             merged[key] = value
     return merged
+
+
+def nest(dest: str, value):
+    """Put `value` at the dotted key path `dest`: nest('a.b', 1) gives {'a': {'b': 1}}."""
+    return functools.reduce(lambda inner, key: {key: inner}, reversed(dest.split('.')), value)

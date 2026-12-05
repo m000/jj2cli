@@ -47,12 +47,12 @@ def render_command(argv):
     ### input options ###############################################
     p_input.add_argument('template', help='Template file to process.')
     p_input.add_argument('data', nargs='+', default=[], type=parsers.InputDataType(),
-            help='Input data specification. '
+            help='Input data specification: [<dest>=]<source>[:<format>]. '
             'Multiple sources in different formats can be specified. '
-            'The different sources will be squashed into a singled dict. '
-            'The format is <source>[:<format>[:<context_dest>]]. '
-            'Parts of the specification may be left empty. '
-            'See examples at the end of the help.')
+            'They are squashed into one context, from left to right. '
+            '<source> is a file, or - or nothing for stdin. '
+            '<format> overrides the format given by the file extension. '
+            '<dest> puts the data under a key, or a dotted key path (app.host=host.yaml).')
     p_input.add_argument('-U', '--undefined', default='strict',
             dest='undefined', choices=Jinja2TemplateRenderer.UNDEFINED,
             help='Set the Jinja2 beahaviour for undefined variables.)')

@@ -46,10 +46,29 @@ its upstreams.
 ## Getting started
 
 ### Installation
+The package is called `jj2cli`, and the command it installs is `jj2`.
+
 ```sh
-$ pip install jj2cli
-# or, as a standalone tool
+# as a standalone tool, with uv
 $ uv tool install jj2cli
+# or with pip
+$ pip install jj2cli
+```
+
+To run jj2 once, without installing it, tell `uvx` which package has the command:
+```sh
+$ uvx --from jj2cli jj2 config.j2 config.json
+```
+
+To try the development branch:
+```sh
+$ uv tool install git+https://github.com/m000/jj2cli@master-next
+```
+
+In a checkout of the repository, run jj2 from the project environment:
+```sh
+$ uv run jj2 config.j2 config.json
+$ uv run python -m jj2cli config.j2 config.json
 ```
 
 ### Basic usage
@@ -58,7 +77,7 @@ $ uv tool install jj2cli
 $ jj2 config.j2 config.json -o config
 
 # render using yaml data from stdin
-$ wget -O - http://example.com/config.yml | jj2 --format=yml config.j2
+$ wget -O - http://example.com/config.yml | jj2 config.j2 -:yaml
 ```
 
 For an extensive list of examples, see [docs/examples.md](https://github.com/m000/jj2cli/blob/master/docs/examples.md).

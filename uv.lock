@@ -145,7 +145,7 @@ wheels = [
 
 [[package]]
 name = "jj2cli"
-version = "0.6.0"
+version = "0.6.0b1"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },

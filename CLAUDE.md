@@ -15,6 +15,8 @@ Subject line:
     lock files (`uv.lock`), versioning, releases.
   - `tooling`: what developers use. Makefile, CI workflows, linter and test-runner
     configuration.
+  - `tooling/ai`: configuration and instructions for AI agents: `CLAUDE.md`, `AGENTS.md`,
+    `.claude/`. Code written with the help of an agent takes the area of the code.
 - `/` makes an area more specific, like a directory path: `tooling/ci`, `docs/readme`,
   `cli/options`. Do not use `/` to combine two areas.
 - When a change touches several parts, use the area of the part whose change is the reason

@@ -1,5 +1,6 @@
-[![Build Status](https://travis-ci.com/m000/j2cli.svg?branch=heresy-refactor)](https://travis-ci.com/m000/j2cli/tree/heresy-refactor)
-[![Pythons](https://img.shields.io/badge/python%7B3.8%2C%203.9%7D-blue.svg)](.travis.yml)
+[![CI](https://github.com/m000/jj2cli/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/m000/jj2cli/actions/workflows/ci.yaml)
+[![PyPI](https://img.shields.io/pypi/v/jj2cli.svg)](https://pypi.org/project/jj2cli/)
+[![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://pypi.org/project/jj2cli/)
 # jj2cli - Juiced Jinja2 command-line tool
 
 jj2cli (previously `j2cli`) is a command-line tool for templating in
@@ -10,12 +11,12 @@ used for rendering the Jinja2 templates. Loading environment variables as
 rendering context is also supported.
 
 > **Warning**
-> This branch is WIP, towards completely spinning-off the tool from
-> the [upstream][j2cli]. The aim is to keep the HEAD of the branch
-> usable. However, until the spin-off is complete you should expect:
->   - frequent history rewrites
+> jj2cli is in beta, on the way to a full spin-off from the
+> [upstream][j2cli]. The aim is to keep each release usable. However,
+> until the spin-off is complete you should expect:
 >   - cli option changes
->   - breakage if you use an older Python (<3.10)
+>   - history rewrites on the development branches
+>   - no support for Python <3.12
 >
 > Having said that, you are welcome to use this branch and start an
 > issue if you encounter any problems or have feedback.
@@ -25,12 +26,11 @@ rendering context is also supported.
 The following planned/implemented features differentiate jj2cli from
 its upstreams.
 
-- [ ] Focus on modern Python, initially ≥3.10. This is to allow modernizing
-      the codebase. Support for Python ≥3.8 may be considered later, if there
-      are appealing reasons for that.
-- [ ] Switch to more modern tooling.
+- [x] Focus on modern Python (≥3.12). This allows modernizing the codebase.
+- [x] Switch to more modern tooling.
   * [x] [pytest][pytest] (to replace [nose][nose])
-  * [ ] [ruff][ruff] (to replace [prospector][prospector])
+  * [x] [ruff][ruff] (to replace [prospector][prospector])
+  * [x] [uv][uv] (to replace poetry and tox)
 - [ ] Rendering of multiple templates using the same context in one go.
       Rendering a couple of dozens template one-by-one is fairly slow.
       This should make the tool snappier to use, but also means that
@@ -47,10 +47,9 @@ its upstreams.
 
 ### Installation
 ```sh
-# simple install
-$ pip install jj2cli 
-# install with yaml support
-$ pip install jj2cli yaml]
+$ pip install jj2cli
+# or, as a standalone tool
+$ uv tool install jj2cli
 ```
 
 ### Basic usage
@@ -62,7 +61,7 @@ $ j2 config.j2 config.json -o config
 $ wget -O - http://example.com/config.yml | j2 --format=yml config.j2
 ```
 
-For an extensive list of examples, see [docs/examples.md](docs/examples.md).
+For an extensive list of examples, see [docs/examples.md](https://github.com/m000/jj2cli/blob/master/docs/examples.md).
 
 ## Context data
 
@@ -75,7 +74,7 @@ jj2cli supports importing context from several different sources:
   * [INI][ini]: Windows-style configuration files.
   * env: Simple [unix-style][ini] environment variable assignments.
 
-For examples with each supported format, see [docs/formats.md](docs/formats.md).
+For examples with each supported format, see [docs/formats.md](https://github.com/m000/jj2cli/blob/master/docs/formats.md).
 
 ### Context squashing
 One of the main strengths of jj2cli is that it is not limited to using a single
@@ -146,7 +145,7 @@ For convenience, jj2cli offers several additional Jinja2 filters that can be use
 in your templates. These filters should help you avoid having to implement an 
 [advanced customization module](#advanced-customization) for many use cases.
 
-See [docs/filters.md](docs/filters.md) for details on the available filters.
+See [docs/filters.md](https://github.com/m000/jj2cli/blob/master/docs/filters.md) for details on the available filters.
 
 ### Advanced customization
 jj2cli offers several *hooks* that allow for more advanced customization of its
@@ -156,7 +155,7 @@ operation. This includes:
   * modifying the context before it's used for rendering
   * registering custom filters and tests
 
-See [docs/advanced.md](docs/advanced.md) for details on advanced customization.
+See [docs/advanced.md](https://github.com/m000/jj2cli/blob/master/docs/advanced.md) for details on advanced customization.
 
 ## Credits
 jj2cli is inspired by and builds on [kolypto/j2cli][j2cli] and
@@ -174,4 +173,5 @@ jj2cli is inspired by and builds on [kolypto/j2cli][j2cli] and
 [prospector]: https://prospector.landscape.io/en/master/
 [pytest]: https://docs.pytest.org/
 [ruff]: https://docs.astral.sh/ruff/
+[uv]: https://docs.astral.sh/uv/
 [yaml]: https://en.wikipedia.org/wiki/YAML

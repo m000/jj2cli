@@ -5,7 +5,7 @@ __author__  = "Manolis Stamatogiannakis"
 __email__   = "mstamat@gmail.com"
 __version__ =  importlib.metadata.version('jj2')
 
-from jj2cli.cli import render
+from jj2.cli import render
 
-# The entry point of the jj2 command (jj2cli:render) and of python -m jj2cli.
+# The entry point of the jj2 command (jj2:render) and of python -m jj2.
 __all__ = ['render']

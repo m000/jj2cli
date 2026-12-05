@@ -126,7 +126,7 @@ versions.
 - pytest runs with `--import-mode=importlib`, so the test directories have no `__init__.py`,
   and `e2e/` and `unit/` can have files with the same name.
 - End-to-end tests (`tests/e2e/`) run jj2 through the `jj2` fixture, and do not import
-  jj2cli modules. Name their files after the behaviour they test: `test_formats.py`,
+  jj2 modules. Name their files after the behaviour they test: `test_formats.py`,
   `test_customize.py`.
 - Unit tests (`tests/unit/`) test one module and do not run the CLI. Name their files after
   the module: `test_<module>.py`.

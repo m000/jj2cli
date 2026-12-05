@@ -16,7 +16,7 @@ test:			##- Run the test suite.
 	$(UV) run pytest
 
 test-cov:		##- Run the test suite with a coverage report.
-	$(UV) run pytest --cov=jj2cli --cov-report=term-missing
+	$(UV) run pytest --cov=jj2 --cov-report=term-missing
 
 # Pattern rules do not apply to .PHONY targets, so test-% uses FORCE instead.
 test-%: FORCE		##- Run the tests on Python version %, e.g. make test-3.13.

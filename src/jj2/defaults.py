@@ -1,6 +1,6 @@
 import itertools
 
-# Jinja2 extensions loaded by jj2cli.
+# Jinja2 extensions loaded by jj2.
 JINJA2_ENABLED_EXTENSIONS = (
         'jinja2.ext.i18n',
         'jinja2.ext.do',

@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
       - name: Run tests
-        run: uv run pytest --cov=jj2cli --cov-report=term
+        run: uv run pytest --cov=jj2 --cov-report=term
       - name: Coverage summary
         if: matrix.python-version == '3.12'
         run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"

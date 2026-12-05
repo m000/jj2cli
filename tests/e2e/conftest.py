@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import pytest
 
-import jj2cli
+from jj2 import render
 
 
 @dataclass
@@ -37,7 +37,7 @@ def jj2(monkeypatch, capsys, tmp_path):
         for name, value in (env or {}).items():
             monkeypatch.setenv(name, value)
         try:
-            exit_code = jj2cli.render()
+            exit_code = render()
         except SystemExit as e:  # argparse: -h, --version, usage errors.
             exit_code = e.code
         out, err = capsys.readouterr()

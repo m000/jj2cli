@@ -1,4 +1,4 @@
-"""Unit tests for jj2cli.parsers."""
+"""Unit tests for jj2.parsers."""
 
 import gc
 import io
@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 from helpers import cases
-from jj2cli.errors import JJ2Error
-from jj2cli.parsers import DataSpec, InputData, InputDataType, parse_dataspec
+from jj2.errors import JJ2Error
+from jj2.parsers import DataSpec, InputData, InputDataType, parse_dataspec
 
 
 @pytest.mark.parametrize(

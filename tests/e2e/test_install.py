@@ -10,13 +10,13 @@ from helpers import EXIT_OK
 def test_console_scripts():
     """The package installs one command, jj2."""
     scripts = importlib.metadata.distribution('jj2').entry_points.select(group='console_scripts')
-    assert {script.name: script.value for script in scripts} == {'jj2': 'jj2cli:render'}
+    assert {script.name: script.value for script in scripts} == {'jj2': 'jj2:render'}
 
 
 def test_python_m():
-    """python -m jj2cli runs jj2, and its help names the command jj2."""
+    """python -m jj2 runs jj2, and its help names the command jj2."""
     result = subprocess.run(
-        [sys.executable, '-m', 'jj2cli', '--help'], capture_output=True, text=True, check=False
+        [sys.executable, '-m', 'jj2', '--help'], capture_output=True, text=True, check=False
     )
     assert result.returncode == EXIT_OK
     assert result.stdout.startswith('usage: jj2 ')

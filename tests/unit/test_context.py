@@ -1,4 +1,4 @@
-"""Unit tests for jj2cli.context."""
+"""Unit tests for jj2.context."""
 
 import functools
 import logging
@@ -6,7 +6,7 @@ import logging
 import pytest
 
 from helpers import cases
-from jj2cli.context import dict_squash, nest
+from jj2.context import dict_squash, nest
 
 
 @pytest.mark.parametrize(

@@ -37,7 +37,7 @@ Issues = "https://github.com/m000/jj2/issues"
 Changelog = "https://github.com/m000/jj2/blob/master/CHANGELOG.md"
 
 [project.scripts]
-jj2 = "jj2cli:render"
+jj2 = "jj2:render"
 
 [dependency-groups]
 dev = [
@@ -50,9 +50,6 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.9.8,<0.14"]
 build-backend = "uv_build"
-
-[tool.uv.build-backend]
-module-name = "jj2cli"  # The import package keeps its old name for now.
 
 # pytest ############################################################
 [tool.pytest.ini_options]
@@ -68,7 +65,7 @@ addopts = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["src", "tests"]  # First-party imports: jj2cli, and helpers from tests/.
+src = ["src", "tests"]  # First-party imports: jj2, and helpers from tests/.
 extend-exclude = [
   "#*.py",  # Convention: unversioned scratch files, never linted.
 ]

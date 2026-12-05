@@ -1,21 +1,52 @@
-name: m000/j2cli
+name: CI
+
 on:
   push:
     branches:
-    - "**/*"
+      - "**"
   pull_request:
+
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      TOXENV: py3.10-pyyaml6
+      UV_MANAGED_PYTHON: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in sync with PYTHON_TEST_VERSIONS in the Makefile and the classifiers.
+        python-version: ["3.12", "3.13", "3.14"]
     steps:
-    - uses: actions/checkout@v4.1.0
-    - uses: actions/setup-python@v4.7.0
-      with:
-        python-version: "3.10"
-    - run: pip install tox
-    - run: tox
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache-python: true
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Run tests
+        run: uv run pytest --cov=jj2cli --cov-report=term
+      - name: Coverage summary
+        if: matrix.python-version == '3.12'
+        run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - name: Lint
+        # Findings show as annotations but do not fail the job until the lint
+        # cleanup of the existing code. Then remove --exit-zero.
+        run: uv run --locked ruff check --output-format=github --exit-zero

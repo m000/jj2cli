@@ -1,11 +1,12 @@
 """Unit tests for jj2cli.parsers."""
 
+import io
 from pathlib import Path
 
 import pytest
 
 from helpers import cases
-from jj2cli.parsers import DataSpec, parse_dataspec
+from jj2cli.parsers import DataSpec, InputData, parse_dataspec
 
 
 @pytest.mark.parametrize(
@@ -56,3 +57,32 @@ def test_parse_dataspec_expands_tilde(monkeypatch, spec, expected):
     """jj2 expands ~ itself, since shells do not expand it after dest=."""
     monkeypatch.setenv('HOME', '/home/test')
     assert parse_dataspec(spec) == expected
+
+
+@pytest.mark.parametrize(
+    ('text', 'fmt', 'dest', 'expected'),
+    cases(
+        empty_yaml=('', 'yaml', None, {}),
+        empty_yaml_dest=('', 'yaml', 'web', {'web': {}}),
+        list_dest=('[1, 2]', 'json', 'items', {'items': [1, 2]}),
+        scalar_dest=('42', 'json', 'answer', {'answer': 42}),
+    ),
+)
+def test_input_data_parse(text, fmt, dest, expected):
+    assert InputData(io.StringIO(text), fmt, dest, source='data').parse() == expected
+
+
+@pytest.mark.parametrize(
+    ('text', 'fmt', 'kind'),
+    cases(
+        list_json=('[1, 2]', 'json', 'list'),
+        scalar_json=('42', 'json', 'int'),
+        list_yaml=('- a\n- b\n', 'yaml', 'list'),
+    ),
+)
+def test_input_data_parse_not_a_mapping(text, fmt, kind):
+    data = InputData(io.StringIO(text), fmt, source='list.json')
+    message = f'list.json: the top level is a {kind}, not a mapping'
+    with pytest.raises(ValueError, match=message) as excinfo:
+        data.parse()
+    assert 'name=list.json' in str(excinfo.value)

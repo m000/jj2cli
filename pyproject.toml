@@ -95,7 +95,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # Rules not yet applied to the package. Remove each one in the commit that fixes its findings.
-"src/**" = ["B", "EXE", "I", "PTH", "SIM", "UP"]
+"src/**" = ["B", "I", "PTH", "SIM", "UP"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 15

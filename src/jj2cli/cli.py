@@ -40,6 +40,7 @@ def render_command(argv):
     """
     version_info = (__version__, jinja2.__version__)
     parser = argparse.ArgumentParser(
+        prog='jj2',
         description='Renders Jinja2 templates from the command line.',
         epilog='',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter

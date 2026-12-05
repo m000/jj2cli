@@ -115,6 +115,9 @@ given as a *data spec*:
     `=` is a destination only if it is a dotted name, so a path like `./a=b.json`
     still works.
 
+A source whose top level is a list or a single value, such as a JSON array,
+needs a destination: `items=list.json`. An empty YAML file gives no data.
+
 jj2 expands a leading `~` in the path itself, because shells do not always do
 it after `dest=`: zsh never does by default, and bash does not after a dotted
 key path.

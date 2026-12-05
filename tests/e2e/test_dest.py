@@ -57,3 +57,17 @@ def test_dest_tilde(jj2, files):
     """A ~ that the shell left alone, as zsh does after dest=, is expanded by jj2."""
     (files / 'template.j2').write_text('{{ web.name }}')
     assert jj2('template.j2', 'web=~/data.json', env={'HOME': str(files)}).stdout == 'web1'
+
+
+def test_empty_yaml_file(jj2, files):
+    (files / 'empty.yaml').write_text('')
+    (files / 'template.j2').write_text('{{ name }}')
+    assert jj2('template.j2', 'data.json', 'empty.yaml').stdout == 'web1'
+
+
+def test_list_needs_dest(jj2, files):
+    (files / 'list.json').write_text('[1, 2]')
+    (files / 'template.j2').write_text("{{ items | join(',') }}")
+    with pytest.raises(ValueError, match='list.json: the top level is a list'):
+        jj2('template.j2', 'list.json')
+    assert jj2('template.j2', 'items=list.json').stdout == '1,2'

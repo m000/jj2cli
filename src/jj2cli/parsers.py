@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -104,14 +105,15 @@ class InputDataType:
                 # depending on # whether the -I flag has been specified.
                 iostr = e
 
-        return InputData(iostr, fmt, spec.dest)
+        return InputData(iostr, fmt, spec.dest, source=str(path) if path else '-')
 
 
 class InputData:
-    def __init__(self, iostr, fmt=None, ctx_dst=None):
+    def __init__(self, iostr, fmt=None, ctx_dst=None, source='-'):
         self._iostr = iostr
         self._fmt = fmt
         self._ctx_dst = ctx_dst
+        self.source = source  # The path, or - for stdin, for messages.
 
     def __repr__(self):
         ioinfo = (self._iostr
@@ -135,6 +137,7 @@ class InputData:
         If ignore_missing is set, missing files will produce and empty dict.
         If no format is set for the object, fallback_format is used.
         With a context destination, the data is put under that key path.
+        Without one, the data must be a mapping. An empty YAML file gives {}.
         """
         fmt = self._fmt if self._fmt is not None else fallback_format
         if isinstance(self._iostr, FileNotFoundError):
@@ -142,7 +145,18 @@ class InputData:
                 return {}
             raise self._iostr
         data = getattr(self, '_parse_%s' % fmt)()
-        return nest(self._ctx_dst, data) if self._ctx_dst else data
+        if data is None:  # An empty YAML file.
+            data = {}
+        if self._ctx_dst:
+            return nest(self._ctx_dst, data)
+        match data:
+            case Mapping():
+                return data
+            case _:
+                raise ValueError(
+                    f'{self.source}: the top level is a {type(data).__name__}, not a mapping. '
+                    f'Give it a key with a context destination: name={self.source}'
+                )
 
     def _parse_ENV(self):
         """Loads data from shell environment.

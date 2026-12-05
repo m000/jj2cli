@@ -1,5 +1,6 @@
 import argparse
 import configparser
+import io
 import json
 import logging
 import os
@@ -53,26 +54,11 @@ def parse_dataspec(spec: str) -> DataSpec:
 
 
 class InputDataType:
-    """Factory for creating jj2cli input data types.
+    """Argparse type for data specs: turns a spec into an InputData.
 
-    Instances of InputDataType are typically passed as type= arguments to the
-    ArgumentParser add_argument() method.
-
-    Keyword Arguments:
-        - mode -- A string indicating how the file is to be opened. Accepts the
-            same values as the builtin open() function.
-        - bufsize -- The file's desired buffer size. Accepts the same values as
-            the builtin open() function.
-        - encoding -- The file's encoding. Accepts the same values as the
-            builtin open() function.
-        - errors -- A string indicating how encoding and decoding errors are to
-            be handled. Accepts the same value as the builtin open() function.
+    Pass an instance as type= to ArgumentParser.add_argument(). It parses the
+    spec, but does not open the file: InputData.parse() does that.
     """
-    def __init__(self, mode='r', bufsize=-1, encoding=None, errors=None):
-        self._mode = mode
-        self._bufsize = bufsize
-        self._encoding = encoding
-        self._errors = errors
 
     def __call__(self, dspec):
         try:
@@ -86,40 +72,30 @@ class InputDataType:
             logging.warning("Ignoring source for %s format: %s", fmt, path)
             path = None
 
-        # open stream and return InputData object
-        if path is None:
-            if fmt == 'ENV':
+        # NB: The file is not opened here. argparse calls this while it parses the
+        #   command line, and nothing would close the file. InputData.parse() reads
+        #   it with Path.read_text(), which closes it.
+        match fmt, path:
+            case 'ENV', _:
                 iostr = None
-            elif 'r' in self._mode:
+            case _, None:
                 iostr = sys.stdin
-            elif 'w' in self._mode:
-                # XXX: Is there a use-case we could use this?
-                iostr = sys.stdout
-            else:
-                raise ValueError("Invalid mode %r for std streams." % self._mode)
-        else:
-            try:
-                iostr = path.open(self._mode, self._bufsize, self._encoding, self._errors)
-            except FileNotFoundError as e:
-                # FileNotFoundError will be reraised later by InputData.parse(),
-                # depending on # whether the -I flag has been specified.
-                iostr = e
-
+            case _, _:
+                iostr = path
         return InputData(iostr, fmt, spec.dest, source=str(path) if path else '-')
 
 
 class InputData:
     def __init__(self, iostr, fmt=None, ctx_dst=None, source='-'):
+        # iostr: a Path that parse() reads, an open stream (stdin), or None
+        # for the ENV format.
         self._iostr = iostr
         self._fmt = fmt
         self._ctx_dst = ctx_dst
         self.source = source  # The path, or - for stdin, for messages.
 
     def __repr__(self):
-        ioinfo = (self._iostr
-                if self._iostr is None or isinstance(self._iostr, FileNotFoundError)
-                else '%s:%s:%s' % (self._iostr.name, self._iostr.mode, self._iostr.encoding))
-        return '%s(%s, %s, %s)' % (type(self).__name__, ioinfo, self.fmt, self._ctx_dst)
+        return f'{type(self).__name__}({self.source}, {self._fmt}, {self._ctx_dst})'
 
     @property
     def fmt(self):
@@ -133,18 +109,26 @@ class InputData:
             raise ValueError("Invalid format %s." % v)
 
     def parse(self, ignore_missing=False, fallback_format='ini'):
-        """Parses the data from the data stream of the object.
+        """Reads and parses the data of the object.
         If ignore_missing is set, missing files will produce and empty dict.
         If no format is set for the object, fallback_format is used.
         With a context destination, the data is put under that key path.
         Without one, the data must be a mapping. An empty YAML file gives {}.
         """
         fmt = self._fmt if self._fmt is not None else fallback_format
-        if isinstance(self._iostr, FileNotFoundError):
-            if ignore_missing is True:
-                return {}
-            raise self._iostr
-        data = getattr(self, '_parse_%s' % fmt)()
+        match self._iostr:
+            case Path() as path:
+                try:
+                    text = path.read_text()
+                except FileNotFoundError:
+                    if ignore_missing:
+                        return {}
+                    raise
+            case None:  # The ENV format reads no input.
+                text = ''
+            case stream:
+                text = stream.read()
+        data = getattr(self, f'_parse_{fmt}')(text)
         if data is None:  # An empty YAML file.
             data = {}
         if self._ctx_dst:
@@ -158,12 +142,12 @@ class InputData:
                     f'Give it a key with a context destination: name={self.source}'
                 )
 
-    def _parse_ENV(self):
+    def _parse_ENV(self, _text):
         """Loads data from shell environment.
         """
         return os.environ.copy()
 
-    def _parse_env(self):
+    def _parse_env(self, text):
         """Parses a .env file with python-dotenv: quotes, export, comments.
         Variables in values (${VAR}) are not expanded.
         """
@@ -171,9 +155,9 @@ class InputData:
         #   import (about 30 ms).
         from dotenv import dotenv_values  # noqa: PLC0415
 
-        return dotenv_values(stream=self._iostr, interpolate=False)
+        return dotenv_values(stream=io.StringIO(text), interpolate=False)
 
-    def _parse_ini(self):
+    def _parse_ini(self, text):
         """Parses windows-style ini files.
         """
         class MyConfigParser(configparser.ConfigParser):
@@ -187,13 +171,13 @@ class InputData:
                     d[k].pop('__name__', None)
                 return d
         ini = MyConfigParser()
-        ini.read_file(self._iostr)
+        ini.read_string(text)
         return ini.as_dict()
 
-    def _parse_json(self):
-        return json.load(self._iostr)
+    def _parse_json(self, text):
+        return json.loads(text)
 
-    def _parse_yaml(self):
+    def _parse_yaml(self, text):
         if yaml_load is None:
             raise RuntimeError("YAML data parser invoked, but no YAML support is present.")
-        return yaml_load(self._iostr)
+        return yaml_load(text)

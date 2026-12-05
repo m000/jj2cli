@@ -74,6 +74,13 @@ NGINX_WEBROOT=/var/www/project
 NGINX_LOGS=/var/log/nginx/
 ```
 
+The file is read with [python-dotenv][python-dotenv], so the usual `.env` rules
+apply: quoted values (`"..."` or `'...'`), an optional `export` in front of a
+variable, and comments starting with `#`. Variables in values (`${VAR}`) are
+not expanded; use the template for that.
+
+[python-dotenv]: https://pypi.org/project/python-dotenv/
+
 Usage:
 
     $ j2 config.j2 data.env -o config

@@ -86,3 +86,24 @@ def test_input_data_parse_not_a_mapping(text, fmt, kind):
     with pytest.raises(ValueError, match=message) as excinfo:
         data.parse()
     assert 'name=list.json' in str(excinfo.value)
+
+
+@pytest.mark.parametrize(
+    ('text', 'expected'),
+    cases(
+        plain=('A=plain', {'A': 'plain'}),
+        double_quotes=('B="double quoted"', {'B': 'double quoted'}),
+        single_quotes=("C='single quoted'", {'C': 'single quoted'}),
+        export=('export D=exported', {'D': 'exported'}),
+        comment_line=('# E=commented out\nA=1', {'A': '1'}),
+        equals_in_value=('F=has=equals', {'F': 'has=equals'}),
+        spaces_around=('G = spaced', {'G': 'spaced'}),
+        inline_comment=('H=value # inline comment', {'H': 'value'}),
+        escaped_quotes=('I="say \\"hi\\""', {'I': 'say "hi"'}),
+        empty_value=('J=', {'J': ''}),
+        multi_line=('K="line1\nline2"', {'K': 'line1\nline2'}),
+        no_interpolation=('A=1\nL=${A}-x', {'A': '1', 'L': '${A}-x'}),
+    ),
+)
+def test_parse_env(text, expected):
+    assert InputData(io.StringIO(text), 'env').parse() == expected

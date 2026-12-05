@@ -164,15 +164,14 @@ class InputData:
         return os.environ.copy()
 
     def _parse_env(self):
-        """Parses an env-like format.
-        XXX
+        """Parses a .env file with python-dotenv: quotes, export, comments.
+        Variables in values (${VAR}) are not expanded.
         """
-        normalize = lambda t: (t[0].strip(), t[1].strip())
-        return dict([
-            normalize(ln.split('=', 1))
-            for ln in self._iostr
-            if '=' in ln
-        ])
+        # NB: Imported here, so that only runs that read env data pay for the
+        #   import (about 30 ms).
+        from dotenv import dotenv_values  # noqa: PLC0415
+
+        return dotenv_values(stream=self._iostr, interpolate=False)
 
     def _parse_ini(self):
         """Parses windows-style ini files.

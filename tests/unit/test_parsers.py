@@ -39,3 +39,20 @@ def test_parse_dataspec(spec, expected):
 def test_parse_dataspec_unknown_format():
     with pytest.raises(ValueError, match="unknown format 'jsn'"):
         parse_dataspec('data.json:jsn')
+
+
+@pytest.mark.parametrize(
+    ('spec', 'expected'),
+    cases(
+        path=('~/data.json', DataSpec(Path('/home/test/data.json'), 'json', None)),
+        dest=('web=~/data.json', DataSpec(Path('/home/test/data.json'), 'json', 'web')),
+        dotted_dest=(
+            'app.host=~/data.yaml',
+            DataSpec(Path('/home/test/data.yaml'), 'yaml', 'app.host'),
+        ),
+    ),
+)
+def test_parse_dataspec_expands_tilde(monkeypatch, spec, expected):
+    """jj2 expands ~ itself, since shells do not expand it after dest=."""
+    monkeypatch.setenv('HOME', '/home/test')
+    assert parse_dataspec(spec) == expected

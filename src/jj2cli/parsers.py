@@ -28,8 +28,9 @@ def parse_dataspec(spec: str) -> DataSpec:
     """Split a data spec of the form `[dest=]path[:format]` into its parts.
 
     The part before the first `=` is a destination only when it is a dotted
-    name, so `./a=b.json` is a path. An empty path or `-` is stdin. Without a
-    format, the format comes from the file extension.
+    name, so `./a=b.json` is a path. An empty path or `-` is stdin. A leading
+    `~` in the path is expanded, because shells do not always expand it after
+    `dest=`. Without a format, the format comes from the file extension.
     """
     dest, sep, rest = spec.partition('=')
     if not (sep and DEST_PATTERN.fullmatch(dest)):
@@ -39,7 +40,7 @@ def parse_dataspec(spec: str) -> DataSpec:
     path, sep, fmt = rest.rpartition(':')
     if not sep or '/' in fmt or '\\' in fmt:
         path, fmt = rest, ''
-    path = Path(path) if path not in ('', '-') else None
+    path = Path(path).expanduser() if path not in ('', '-') else None
     match fmt:
         case '' | '?':
             fmt = CONTEXT_FORMATS_ALIASES.get(path.suffix[1:].lower()) if path else None

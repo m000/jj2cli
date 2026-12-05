@@ -115,6 +115,10 @@ given as a *data spec*:
     `=` is a destination only if it is a dotted name, so a path like `./a=b.json`
     still works.
 
+jj2 expands a leading `~` in the path itself, because shells do not always do
+it after `dest=`: zsh never does by default, and bash does not after a dotted
+key path.
+
 | Data spec | Where the data goes |
 |---|---|
 | `nginx.json` | the top level |

@@ -3,6 +3,7 @@ import io
 import logging
 import os
 import sys
+import traceback
 from functools import reduce
 
 import jinja2
@@ -13,6 +14,7 @@ from . import __version__, filters, parsers
 from .context import dict_squash
 from .customize import CustomizationModule
 from .defaults import CONTEXT_FORMATS
+from .errors import error_message
 from .render import Jinja2TemplateRenderer, load_python_file
 
 # available log levels, adjusted with -v at command line
@@ -20,6 +22,13 @@ LOGLEVELS = [logging.ERROR, logging.WARNING, logging.INFO, logging.DEBUG]
 
 # format to use for logging
 LOGFORMAT = '%(levelname)s: %(message)s'
+
+# Printed after the traceback of an exception that jj2 does not know.
+UNEXPECTED_ERROR = (
+    'jj2: unexpected error. If the traceback above does not point to your own code '
+    '(--filters, --tests, --customize), this is a bug in jj2: please report it, with '
+    'the traceback, at https://github.com/m000/jj2cli/issues'
+)
 
 
 def render_command(argv):
@@ -129,7 +138,16 @@ def render():
     """ CLI entry point for rendering templates. """
     # NB: argparse ends the run with SystemExit for -h, --version (code 0) and
     #   usage errors (code 2). It is not caught, so the code reaches the shell.
-    output = render_command(sys.argv)
+    try:
+        output = render_command(sys.argv)
+    except Exception as e:
+        if (message := error_message(e)) is None:
+            traceback.print_exc()
+            print(UNEXPECTED_ERROR, file=sys.stderr)
+            return 1
+        logging.debug('Traceback of the error:', exc_info=True)
+        print(f'jj2: error: {message}', file=sys.stderr)
+        return 1
     outstream = getattr(sys.stdout, 'buffer', sys.stdout)
     outstream.write(output)
     return 0

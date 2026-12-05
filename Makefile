@@ -1,7 +1,7 @@
 UV ?= uv
 
 # Python versions for test-all. Keep in sync with the CI matrix and the classifiers.
-PYTHON_TEST_VERSIONS ?= 3.12 3.13 3.14
+PYTHON_TEST_VERSIONS ?= 3.12 3.13 3.14 3.15
 PYTHON_TEST_TARGETS = $(addprefix test-,$(PYTHON_TEST_VERSIONS))
 
 .PHONY: help sync test test-cov test-all lint format format-check check build clean FORCE

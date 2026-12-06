@@ -5,24 +5,12 @@ JINJA2_ENABLED_EXTENSIONS = (
     'jinja2.ext.loopcontrols',
 )
 
-# Set yaml_loader for parsers.
-try:
-    import yaml
-
-    try:
-        _yaml_loader = yaml.FullLoader
-    except AttributeError:
-        _yaml_loader = yaml.SafeLoader
-    yaml_load = lambda iostr: yaml.load(iostr, Loader=_yaml_loader)
-except ImportError:
-    yaml_load = None
-
-# Supported context formats.
-CONTEXT_FORMATS = ['env', 'ENV', 'ini', 'json', 'yaml']
-if yaml_load is None:
-    CONTEXT_FORMATS.remove('yaml')
-
-# Format aliases: each format by its own name, and yml for yaml.
-CONTEXT_FORMATS_ALIASES = {fmt: fmt for fmt in CONTEXT_FORMATS}
-if 'yaml' in CONTEXT_FORMATS:
-    CONTEXT_FORMATS_ALIASES['yml'] = 'yaml'
+# Data formats, by the names a data spec, a file extension or -f can give.
+CONTEXT_FORMATS = {
+    'env': 'env',
+    'ENV': 'ENV',
+    'ini': 'ini',
+    'json': 'json',
+    'yaml': 'yaml',
+    'yml': 'yaml',
+}

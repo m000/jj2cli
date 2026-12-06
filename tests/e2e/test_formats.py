@@ -70,6 +70,12 @@ def test_fallback_format(jj2, tmp_path, case):
     assert jj2(f'--fallback-format={case.fmt}', case.template, data).stdout == case.expected
 
 
+def test_fallback_format_yml(jj2, resources, tmp_path):
+    case = make_case(resources, 'yaml')
+    data = copy_as(case.data, tmp_path / 'data')
+    assert jj2('--fallback-format=yml', case.template, data).stdout == case.expected
+
+
 def test_format_overrides_extension(jj2, tmp_path, case):
     data = copy_as(case.data, tmp_path / f'data.{WRONG_EXTENSIONS[case.fmt]}')
     assert jj2(case.template, f'{data}:{case.fmt}').stdout == case.expected

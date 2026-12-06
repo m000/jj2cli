@@ -135,7 +135,10 @@ def render_command(argv):
 
     # Read data based on specs.
     data = [
-        d.parse(ignore_missing=args.ignore_missing, fallback_format=args.fallback_format)
+        d.parse(
+            ignore_missing=args.ignore_missing,
+            fallback_format=CONTEXT_FORMATS[args.fallback_format],
+        )
         for d in args.data
     ]
 

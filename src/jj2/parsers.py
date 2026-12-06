@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 from .context import nest
-from .defaults import CONTEXT_FORMATS_ALIASES, yaml_load
+from .defaults import CONTEXT_FORMATS
 from .errors import JJ2Error
 
 # A context destination: Python-style names, separated by dots (app.host).
@@ -48,9 +48,9 @@ def parse_dataspec(spec: str) -> DataSpec:
     path = Path(path).expanduser() if path not in ('', '-') else None
     match fmt:
         case '' | '?':
-            fmt = CONTEXT_FORMATS_ALIASES.get(path.suffix[1:].lower()) if path else None
-        case known if known in CONTEXT_FORMATS_ALIASES:
-            fmt = CONTEXT_FORMATS_ALIASES[known]
+            fmt = CONTEXT_FORMATS.get(path.suffix[1:].lower()) if path else None
+        case known if known in CONTEXT_FORMATS:
+            fmt = CONTEXT_FORMATS[known]
         case _:
             raise ValueError(f'unknown format {fmt!r} in data spec {spec!r}')
     return DataSpec(path, fmt, dest)
@@ -190,6 +190,4 @@ class InputData:
         return json.loads(text)
 
     def _parse_yaml(self, text):
-        if yaml_load is None:
-            raise RuntimeError('YAML data parser invoked, but no YAML support is present.')
-        return yaml_load(text)
+        return yaml.load(text, Loader=yaml.FullLoader)

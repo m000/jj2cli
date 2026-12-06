@@ -19,7 +19,8 @@ Subject line:
     `.claude/`. Code written with the help of an agent takes the area of the code.
   - `linting`: code changes made for ruff's rules, by its fixes or by hand. The ruff
     configuration itself is `tooling`.
-  - `linting/style`: formatting only, as `ruff format` does it, with no change in behaviour.
+  - `linting/style`: formatting only, as `ruff format` and the whitespace hooks do it, with
+    no change in behaviour.
 - `/` makes an area more specific, like a directory path: `tooling/ci`, `docs/readme`,
   `cli/options`. Do not use `/` to combine two areas.
 - When a change touches several parts, use the area of the part whose change is the reason
@@ -91,11 +92,16 @@ the log free of one commit per entry.
 ### git blame
 
 List a commit in `.git-blame-ignore-revs` when all its changes are made by a tool and keep
-the behaviour: `ruff format`, and ruff's safe fixes (`ruff check --fix`, without
+the behaviour: `ruff format`, the whitespace hooks (`trailing-whitespace`,
+`end-of-file-fixer`), and ruff's safe fixes (`ruff check --fix`, without
 `--unsafe-fixes`). `git blame` then shows who wrote each line before. Do not list commits
 with unsafe or manual fixes.
 
 ## Code style
+
+ruff checks and formats the code (`make check`). Install the git hooks once with
+`make hooks`: prek then runs ruff and the whitespace hooks on each commit. The hooks are in
+`[tool.prek]` in `pyproject.toml`.
 
 - Import rarely used helper modules whole, and name them at the call site:
   `import itertools`, then `itertools.chain(...)`; the same for `functools`. Import common

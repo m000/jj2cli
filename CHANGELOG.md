@@ -1,3 +1,8 @@
+## Unreleased
+* Change: YAML data is loaded with PyYAML's SafeLoader. `!!python/` tags are
+  an error.
+* Fix: `--fallback-format` accepts `yml`, as data specs do.
+
 ## 0.7.0b1 (2026-12-06)
 * Project renamed to jj2: the package on PyPI, the Python package and the
   GitHub repository. jj2cli 0.6.0b2 is a transitional package that installs

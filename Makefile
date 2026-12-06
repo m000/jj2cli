@@ -33,7 +33,7 @@ format:			##- Format the code.
 format-check:		##- Check the code format without changes.
 	$(UV) run ruff format --check
 
-check: lint test		##- Run the linter and the tests.
+check: lint format-check test	##- Run the linter, the format check and the tests.
 
 build:			##- Build the sdist and the wheel into dist/.
 	$(UV) build

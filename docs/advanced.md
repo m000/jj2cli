@@ -31,12 +31,11 @@ The example customization.py file for your reference:
 
 
 def j2_environment_params():
-    """ Extra parameters for the Jinja2 Environment """
+    """Extra parameters for the Jinja2 Environment"""
     # Jinja2 Environment configuration
     # http://jinja.pocoo.org/docs/2.10/api/#jinja2.Environment
     return dict(
         # Just some examples
-
         # Change block start/end strings
         block_start_string='<%',
         block_end_string='%>',
@@ -58,28 +57,26 @@ def j2_environment_params():
 
 
 def j2_environment(env):
-    """ Modify Jinja2 environment
+    """Modify Jinja2 environment
 
     :param env: jinja2.environment.Environment
     :rtype: jinja2.environment.Environment
     """
-    env.globals.update(
-        my_function=lambda v: 'my function says "{}"'.format(v)
-    )
+    env.globals.update(my_function=lambda v: 'my function says "{}"'.format(v))
     return env
 
 
 def alter_context(context):
-    """ Modify the context and return it """
+    """Modify the context and return it"""
     # An extra variable
     context['ADD'] = '127'
     return context
 
 
 def extra_filters():
-    """ Declare some custom filters.
+    """Declare some custom filters.
 
-        Returns: dict(name = function)
+    Returns: dict(name = function)
     """
     return dict(
         # Example: {{ var | parentheses }}
@@ -88,16 +85,16 @@ def extra_filters():
 
 
 def extra_tests():
-    """ Declare some custom tests
+    """Declare some custom tests
 
-        Returns: dict(name = function)
+    Returns: dict(name = function)
     """
     return dict(
         # Example: {% if a|int is custom_odd %}odd{% endif %}
         custom_odd=lambda n: True if (n % 2) else False
     )
 
-#
 
+#
 ```
 

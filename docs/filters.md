@@ -11,11 +11,7 @@ This first parses a Docker Link value like this:
 Into a dict:
 
 ```python
-{
-  'proto': 'tcp',
-  'addr': '172.17.0.5',
-  'port': '5432'
-}
+{'proto': 'tcp', 'addr': '172.17.0.5', 'port': '5432'}
 ```
 
 And then uses `format` to format it, where the default format is '{addr}:{port}'.

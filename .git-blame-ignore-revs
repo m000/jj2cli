@@ -1,0 +1,7 @@
+# Commits that git blame skips: their changes are all made by a tool and keep the
+# behaviour (ruff format, ruff's safe fixes). See "git blame" in CLAUDE.md.
+# GitHub reads this file by itself. For a local clone, run once:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# linting/style: Formatted the code with ruff format, with single quotes.
+b5545a07c7b9bb5b7bdece34ec89aa5b3d08e66a

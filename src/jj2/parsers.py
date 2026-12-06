@@ -190,4 +190,4 @@ class InputData:
         return json.loads(text)
 
     def _parse_yaml(self, text):
-        return yaml.load(text, Loader=yaml.FullLoader)
+        return yaml.safe_load(text)

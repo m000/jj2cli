@@ -122,3 +122,19 @@ def test_input_data_closes_file(tmp_path):
         del data
         gc.collect()
     assert [w for w in caught if issubclass(w.category, ResourceWarning)] == []
+
+
+@pytest.mark.parametrize(
+    'text',
+    cases(
+        python_name='cmd: !!python/name:os.system',
+        python_tuple='point: !!python/tuple [1, 2]',
+    ),
+)
+def test_parse_yaml_rejects_python_tags(text):
+    """YAML data gives plain data only: no Python objects, and no callables.
+    PyYAML's FullLoader, which jj2 used before SafeLoader, accepts these tags.
+    """
+    data = InputData(io.StringIO(text), 'yaml', source='data.yaml')
+    with pytest.raises(JJ2Error, match='data.yaml:1:.*could not determine a constructor'):
+        data.parse()

@@ -5,3 +5,6 @@
 
 # linting/style: Formatted the code with ruff format, with single quotes.
 b5545a07c7b9bb5b7bdece34ec89aa5b3d08e66a
+
+# linting: Enabled the B, I, PTH, SIM and UP rules in src, with safe fixes.
+8c389587be50bdd0fb06f3d09c734f153244388d

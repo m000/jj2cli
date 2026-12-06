@@ -1,3 +1,7 @@
+## 0.6.0b2 (2026-12-06)
+* jj2cli is now jj2. This release is a transitional package: it installs jj2
+  and its `jj2` command. Install jj2 directly: `uv tool install jj2`.
+
 ## 0.5.0 (2021-05-31)
 * Project spun-off, renamed to jj2cli. Version bumped-up to 0.5.0 to
   show parity plus a few extra features. Future changes to version will

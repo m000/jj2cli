@@ -144,13 +144,25 @@ wheels = [
 ]
 
 [[package]]
-name = "jj2cli"
-version = "0.6.0b1"
-source = { editable = "." }
+name = "jj2"
+version = "0.7.0b1"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jinja2" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/1c/9f/2a68869ef17ef80a8dde4d15b8b929b6779a212574e92897b0d4410f1d17/jj2-0.7.0b1.tar.gz", hash = "sha256:e1fcc34510f8cf436dc570506383dce2146b8bbba358ab3b3d45c4a4cdbf711a", size = 17211, upload-time = "2026-12-06T00:22:29.327Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4d/ce/1722b8fb9c3a8a5e3749bb982e5a66fc8def7744ca887280e54179d35673/jj2-0.7.0b1-py3-none-any.whl", hash = "sha256:424c89ee2412d305c9f9a20915da6184370b40ecb9c5e1894c6b849ee0302cb5", size = 18874, upload-time = "2026-12-06T00:22:28.53Z" },
+]
+
+[[package]]
+name = "jj2cli"
+version = "0.6.0b2"
+source = { editable = "." }
+dependencies = [
+    { name = "jj2" },
 ]
 
 [package.dev-dependencies]
@@ -162,11 +174,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "jinja2", specifier = ">=3.1" },
-    { name = "python-dotenv", specifier = ">=1.0" },
-    { name = "pyyaml", specifier = ">=6.0" },
-]
+requires-dist = [{ name = "jj2", specifier = ">=0.7.0b1" }]
 
 [package.metadata.requires-dev]
 dev = [

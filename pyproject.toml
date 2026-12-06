@@ -1,7 +1,7 @@
 [project]
 name = "jj2cli"
-version = "0.6.0b1"
-description = "Juiced Jinja2 command-line tool"
+version = "0.6.0b2"
+description = "jj2cli is now jj2: this package installs jj2."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "BSD-2-Clause"
@@ -9,7 +9,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Manolis Stamatogiannakis", email = "mstamat@gmail.com" }]
 keywords = ["Jinja2", "templating", "command-line", "CLI"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 7 - Inactive",
   "Environment :: Console",
   "Intended Audience :: Developers",
   "Intended Audience :: System Administrators",
@@ -25,19 +25,17 @@ classifiers = [
   "Topic :: Text Processing :: General",
 ]
 dependencies = [
-  "jinja2>=3.1",
-  "python-dotenv>=1.0",
-  "pyyaml>=6.0",
+  "jj2>=0.7.0b1",
 ]
 
 [project.urls]
-Homepage = "https://github.com/m000/jj2cli"
-Repository = "https://github.com/m000/jj2cli"
-Issues = "https://github.com/m000/jj2cli/issues"
-Changelog = "https://github.com/m000/jj2cli/blob/master/CHANGELOG.md"
+Homepage = "https://github.com/m000/jj2"
+Repository = "https://github.com/m000/jj2"
+Issues = "https://github.com/m000/jj2/issues"
+Changelog = "https://github.com/m000/jj2/blob/master/CHANGELOG.md"
 
 [project.scripts]
-jj2 = "jj2cli:render"
+jj2 = "jj2:render"  # The command of jj2, so that uv tool install jj2cli works.
 
 [dependency-groups]
 dev = [

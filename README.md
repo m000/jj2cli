@@ -29,36 +29,6 @@ from users shapes what comes next.
 [several formats]: #supported-formats
 [open an issue]: https://github.com/m000/jj2/issues
 
-## jj2 features and roadmap
-
-The following planned/implemented features differentiate jj2 from its upstreams.
-
-- [x] Focus on modern Python (3.12 and later). This allows modernizing the
-  codebase.
-- [x] Switch to more modern tooling.
-  - [x] [pytest] (to replace [nose])
-  - [x] [ruff] (to replace [prospector])
-  - [x] [uv] (to replace poetry and tox)
-- [ ] Rendering of multiple templates using the same context in one go.
-  Rendering a couple of dozen templates one by one is fairly slow. This should
-  make the tool snappier to use, but also means that the command line interface
-  will need to change.
-- [ ] Template dependency analysis to allow better integration with tools like
-  [make]. Such tools are otherwise oblivious to Jinja2 template
-  inheritance/inclusion.
-- [ ] Extended library of Jinja2 filters. This should allow using jj2 out of the
-  box in a wider range of use cases.
-- [x] Support of *context squashing* (see [below]), to eliminate the need to
-  preprocess context data with external tools.
-
-[pytest]: https://docs.pytest.org/
-[nose]: https://nose.readthedocs.io/
-[ruff]: https://docs.astral.sh/ruff/
-[prospector]: https://prospector.landscape.io/en/master/
-[uv]: https://docs.astral.sh/uv/
-[make]: https://www.gnu.org/software/make/
-[below]: #context-squashing
-
 ## Getting started
 
 ### Installation
@@ -274,6 +244,47 @@ operation. With these hooks, you can:
 For more information, see [docs/advanced.md].
 
 [docs/advanced.md]: https://github.com/m000/jj2/blob/master/docs/advanced.md
+
+## Features and roadmap
+
+How jj2 compares with other Jinja2 command-line tools, as of December 2026:
+
+|  | jj2 | [jinja2-cli] | [jinjanator] | [j2cli] |
+|----|----|----|----|----|
+| Latest release | [![jj2 on PyPI]][3] | [![jinja2-cli on PyPI]][4] | [![jinjanator on PyPI]][5] | 0.3.10 (2019) |
+| Status | beta, active | stable; no release since 2026-04 | stable, active | archived (2024) |
+| Python | 3.12 and later | 3.8 and later | 3.11 and later | 2 and 3 |
+| Data files | many, [squashed] | many, deep merge | one | one |
+| Data formats | JSON, YAML, INI, env, ENV | JSON, INI, env, querystring, TOML; YAML, XML, HJSON, JSON5 as extras | JSON, YAML, INI, dotenv; TOML, XML as plugins | JSON, YAML, INI, env |
+| Format override | for each file: `data.cfg:ini` | one `-f` for all files | `-f` | `-f` |
+| Data under a key | `web=nginx.json` | — | — | — |
+| Environment variables | as data: `:ENV`, `env=:ENV`; `env()` | `environ()` | `env()`, `--import-env` | `env()`, `--import-env` |
+| Values on the command line | planned: [\#9] | `-D key=value` | — | — |
+| Template search paths | planned: [\#12] | `-I DIR` | — | — |
+| Custom filters and tests | Python files | Python modules (`-F`), extensions (`-e`) | Python files, plugins | Python files |
+| Customization | `--customize` hooks | Jinja2 options as flags | `--customize` hooks, plugins | `--customize` hooks |
+| Dependency file for make | planned: [\#10] | — | — | — |
+| Render a directory | planned: [\#18] | — | — | — |
+
+The planned features are GitHub issues, grouped in [milestones]. If jj2 does not
+do something that you need, [open an issue].
+
+[jinja2-cli]: https://github.com/mattrobenolt/jinja2-cli
+[jinjanator]: https://github.com/kpfleming/jinjanator
+[j2cli]: https://github.com/kolypto/j2cli
+[jj2 on PyPI]: https://img.shields.io/pypi/v/jj2
+[3]: https://pypi.org/project/jj2/
+[jinja2-cli on PyPI]: https://img.shields.io/pypi/v/jinja2-cli
+[4]: https://pypi.org/project/jinja2-cli/
+[jinjanator on PyPI]: https://img.shields.io/pypi/v/jinjanator
+[5]: https://pypi.org/project/jinjanator/
+[squashed]: #context-squashing
+[\#9]: https://github.com/m000/jj2/issues/9
+[\#12]: https://github.com/m000/jj2/issues/12
+[\#10]: https://github.com/m000/jj2/issues/10
+[\#18]: https://github.com/m000/jj2/issues/18
+[milestones]: https://github.com/m000/jj2/milestones
+[open an issue]: https://github.com/m000/jj2/issues
 
 ## Credits
 

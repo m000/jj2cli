@@ -1,3 +1,28 @@
+## 0.7.0b1 (2026-12-06)
+* Project renamed to jj2: the package on PyPI, the Python package and the
+  GitHub repository. jj2cli 0.6.0b2 is a transitional package that installs
+  jj2. Install with `uv tool install jj2`, or run once with `uvx jj2`.
+* Change: One command, `jj2`. The `j2` alias and the unfinished `jj2dep` are
+  gone. `python -m jj2` also works.
+* Change: Data specs are now `[dest=]path[:format]`. The context destination
+  works, and may be a dotted key path (`app.host=host.yaml`). A leading `~` in
+  the path is expanded. An unknown format is an error.
+* Change: env files are read with python-dotenv: quoted values, `export`, and
+  comments work as in other `.env` tools. `${VAR}` is not expanded.
+* Change: A `null` value, or a YAML key without a value, removes the key from
+  the context. When a dict and a non-dict meet in a merge, `-v` shows a
+  warning with the key path.
+* Change: Errors in the input are one line on stderr (`jj2: error: ...`), with
+  the template file and line for errors while rendering. `-vvv` shows the
+  traceback. Exit codes: 0 for success, `-h` and `--version`; 1 for errors;
+  2 for usage errors.
+* Fix: `--filters`, `--tests` and `--customize` work on Python 3.15.
+* Fix: An empty YAML file gives no data. A list or a scalar without a context
+  destination gives a clear error.
+* Fix: Data files are closed after reading.
+* Change: Python 3.12 to 3.15 are supported. The project uses uv for
+  packaging and development.
+
 ## 0.5.0 (2021-05-31)
 * Project spun-off, renamed to jj2cli. Version bumped-up to 0.5.0 to
   show parity plus a few extra features. Future changes to version will

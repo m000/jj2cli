@@ -1,6 +1,6 @@
 [project]
 name = "jj2"
-version = "0.6.0b1"
+version = "0.7.0b1"
 description = "Juiced Jinja2 command-line tool"
 readme = "README.md"
 requires-python = ">=3.12"

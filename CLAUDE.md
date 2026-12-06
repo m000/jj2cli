@@ -17,6 +17,9 @@ Subject line:
     configuration.
   - `tooling/ai`: configuration and instructions for AI agents: `CLAUDE.md`, `AGENTS.md`,
     `.claude/`. Code written with the help of an agent takes the area of the code.
+  - `linting`: code changes made for ruff's rules, by its fixes or by hand. The ruff
+    configuration itself is `tooling`.
+  - `linting/style`: formatting only, as `ruff format` does it, with no change in behaviour.
 - `/` makes an area more specific, like a directory path: `tooling/ci`, `docs/readme`,
   `cli/options`. Do not use `/` to combine two areas.
 - When a change touches several parts, use the area of the part whose change is the reason
@@ -69,6 +72,13 @@ in a work session. Describe the problem in the message, or refer to a GitHub iss
 
 Do not make placeholder commits (`x`, `f`, `wip`). To correct an earlier commit,
 use `git commit --fixup=<sha>` and squash it with `git rebase --autosquash` before pushing.
+
+### git blame
+
+List a commit in `.git-blame-ignore-revs` when all its changes are made by a tool and keep
+the behaviour: `ruff format`, and ruff's safe fixes (`ruff check --fix`, without
+`--unsafe-fixes`). `git blame` then shows who wrote each line before. Do not list commits
+with unsafe or manual fixes.
 
 ## Code style
 

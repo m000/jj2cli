@@ -91,24 +91,25 @@ def align_suffix(text, delim, column=None, spaces_after_delim=1):
     s = ''
 
     if column is None or column == 'auto':
-        column = max(map(lambda ln: ln.find(delim), text.splitlines()))
+        column = max(line.find(delim) for line in text.splitlines())
     elif column == 'previous':
         column = align_suffix.column_previous
 
-    for ln in map(lambda s: s.split(delim, 1), text.splitlines()):
-        if len(ln) < 2:
+    for line in text.splitlines():
+        before, found, after = line.partition(delim)
+        if not found:
             # no delimiter occurs
-            s += ln[0].rstrip() + os.linesep
-        elif ln[0].strip() == '':
+            s += before.rstrip() + os.linesep
+        elif before.strip() == '':
             # no content before delimiter - leave as-is
-            s += ln[0] + delim + ln[1] + os.linesep
+            s += before + delim + after + os.linesep
         else:
             # align
             s += (
-                ln[0].rstrip().ljust(column)
+                before.rstrip().ljust(column)
                 + delim
                 + spaces_after_delim * ' '
-                + ln[1].strip()
+                + after.strip()
                 + os.linesep
             )
 
@@ -137,7 +138,7 @@ def sh_opt(text, name, delim=' ', quote=False):
         return ''
     if quote:
         text = sh_quote(text)
-    return '%s%s%s' % (name, delim, text)
+    return f'{name}{delim}{text}'
 
 
 def sh_optq(text, name, delim=' '):
@@ -149,7 +150,8 @@ def sh_optq(text, name, delim=' '):
 EXTRA_FILTERS = {
     'sh_quote': sh_quote,
     'sh_which': which,
-    'sh_expand': lambda s: os.path.expandvars(os.path.expanduser(s)),
+    # NB: These filters work on strings. Path would change some values: 'a/' -> 'a'.
+    'sh_expand': lambda s: os.path.expandvars(os.path.expanduser(s)),  # noqa: PTH111
     'sh_expanduser': os.path.expanduser,
     'sh_expandvars': os.path.expandvars,
     'sh_realpath': os.path.realpath,

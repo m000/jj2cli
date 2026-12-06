@@ -1,9 +1,9 @@
 import argparse
 import logging
-import os
 import sys
 import traceback
 from functools import reduce
+from pathlib import Path
 
 import jinja2
 import jinja2.loaders
@@ -37,7 +37,6 @@ def render_command(argv):
     :return: Rendered template
     :rtype: basestring
     """
-    version_info = (__version__, jinja2.__version__)
     parser = argparse.ArgumentParser(
         prog='jj2',
         description='Renders Jinja2 templates from the command line.',
@@ -50,7 +49,10 @@ def render_command(argv):
 
     ### optional arguments ##########################################
     parser.add_argument(
-        '-V', '--version', action='version', version='jj2 {0}, Jinja2 {1}'.format(*version_info)
+        '-V',
+        '--version',
+        action='version',
+        version=f'jj2 {__version__}, Jinja2 {jinja2.__version__}',
     )
     parser.add_argument('-v', '--verbose', action='count', default=0, help='Increase verbosity.')
     ### input options ###############################################
@@ -145,7 +147,7 @@ def render_command(argv):
 
     # Renderer
     renderer = Jinja2TemplateRenderer(
-        os.getcwd(),
+        Path.cwd(),
         args.undefined,
         args.no_compact,
         j2_env_params=customize.j2_environment_params(),
@@ -165,9 +167,7 @@ def render_command(argv):
 
     # -o
     if args.output_file:
-        with open(args.output_file, 'w', encoding='utf-8') as f:
-            f.write(result.decode('utf-8'))
-            f.close()
+        Path(args.output_file).write_text(result.decode('utf-8'), encoding='utf-8')
         return b''
 
     # Finish

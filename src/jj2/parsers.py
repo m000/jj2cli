@@ -178,11 +178,9 @@ class InputData:
                 """Export as dict
                 :rtype: dict
                 """
-                d = dict(self._sections)
-                for k in d:
-                    d[k] = dict(self._defaults, **d[k])
-                    d[k].pop('__name__', None)
-                return d
+                return {
+                    name: {**self._defaults, **section} for name, section in self._sections.items()
+                }
 
         ini = MyConfigParser()
         ini.read_string(text, source=self.source)

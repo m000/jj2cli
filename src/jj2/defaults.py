@@ -1,5 +1,3 @@
-import itertools
-
 # Jinja2 extensions loaded by jj2.
 JINJA2_ENABLED_EXTENSIONS = (
     'jinja2.ext.i18n',
@@ -24,11 +22,7 @@ CONTEXT_FORMATS = ['env', 'ENV', 'ini', 'json', 'yaml']
 if yaml_load is None:
     CONTEXT_FORMATS.remove('yaml')
 
-# Format aliases dictionary.
-# COMPAT: Chaining used instead of unpacking (*) for backwards compatibility.
-CONTEXT_FORMATS_ALIASES = dict(
-    itertools.chain(
-        zip(CONTEXT_FORMATS, CONTEXT_FORMATS),
-        filter(lambda t: t[1] in CONTEXT_FORMATS, [('yml', 'yaml')]),
-    )
-)
+# Format aliases: each format by its own name, and yml for yaml.
+CONTEXT_FORMATS_ALIASES = {fmt: fmt for fmt in CONTEXT_FORMATS}
+if 'yaml' in CONTEXT_FORMATS:
+    CONTEXT_FORMATS_ALIASES['yml'] = 'yaml'

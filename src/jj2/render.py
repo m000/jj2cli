@@ -1,8 +1,8 @@
 import importlib.util
 import inspect
 import logging
-import os
 import sys
+from pathlib import Path
 
 import jinja2
 import jinja2.loaders
@@ -20,7 +20,7 @@ def load_python_file(path, name):
     """
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
-        raise ImportError('Cannot load Python file: %s' % path)
+        raise ImportError(f'Cannot load Python file: {path}')
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -36,15 +36,14 @@ class FilePathLoader(jinja2.BaseLoader):
 
     def get_source(self, environment, template):
         # Path
-        filename = os.path.join(self.cwd, template)
+        filename = str(Path(self.cwd) / template)
         logging.debug('TEMPLATE_PATH %s', filename)
 
         # Read
         try:
-            with open(template, encoding=self.encoding) as f:
-                contents = f.read()
-        except OSError:
-            raise jinja2.TemplateNotFound(template)
+            contents = Path(template).read_text(encoding=self.encoding)
+        except OSError as e:
+            raise jinja2.TemplateNotFound(template) from e
 
         # Finish
         uptodate = lambda: False
@@ -72,7 +71,7 @@ class Jinja2TemplateRenderer:
 
         # Environment
         self._env = jinja2.Environment(**j2_env_params)
-        self._env.globals.update(dict(env=filters.env))
+        self._env.globals.update({'env': filters.env})
 
     def register_filters(self, filters):
         self._env.filters.update(filters)
@@ -88,9 +87,7 @@ class Jinja2TemplateRenderer:
 
     def _import_functions(self, filename):
         m = load_python_file(filename, 'imported-funcs')
-        return dict(
-            (name, func) for name, func in inspect.getmembers(m) if inspect.isfunction(func)
-        )
+        return {name: func for name, func in inspect.getmembers(m) if inspect.isfunction(func)}
 
     def render(self, template_path, context):
         """Render a template

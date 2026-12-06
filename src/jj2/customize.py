@@ -5,10 +5,8 @@ class CustomizationModule:
         if module is not None:
             # Import every module function as a method on ourselves
             for name in self._IMPORTED_METHOD_NAMES:
-                try:
-                    setattr(self, name, getattr(module, name))
-                except AttributeError:
-                    pass
+                if (func := getattr(module, name, None)) is not None:
+                    setattr(self, name, func)
 
     # stubs
 

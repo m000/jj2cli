@@ -101,4 +101,3 @@ Or even read environment variables from a file:
 Or pipe it: (note that you'll have to use the "-" in this particular case):
 
     $ jj2 --format=env config.j2 - < data.env
-

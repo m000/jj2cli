@@ -94,4 +94,3 @@ Usage:
 
     $ export NGINX_HOSTNAME=localhost NGINX_WEBROOT=/var/www/project NGINX_LOGS=/var/log/nginx/
     $ env | jj2 -f env config.j2 - > config
-

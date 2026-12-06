@@ -84,7 +84,7 @@ For an extensive list of examples, see [docs/examples.md](https://github.com/m00
 
 ### Supported formats
 jj2 supports importing context from several different sources:
-  
+
   * [JSON][json]: A language-independent data-serialization format, originally derived
     from JavaScript.
   * [YAML][yaml]: A data-serialization language, designed to be human-readable.
@@ -189,7 +189,7 @@ There is some special behavior with environment variables:
 
 ### Filters
 For convenience, jj2 offers several additional Jinja2 filters that can be used
-in your templates. These filters should help you avoid having to implement an 
+in your templates. These filters should help you avoid having to implement an
 [advanced customization module](#advanced-customization) for many use cases.
 
 See [docs/filters.md](https://github.com/m000/jj2/blob/master/docs/filters.md) for details on the available filters.

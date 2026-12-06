@@ -2,7 +2,7 @@
 
 Suppose, you want to have an nginx configuration file template, `nginx.j2`:
 
-```jinja2
+``` jinja2
 server {
   listen 80;
   server_name {{ nginx.hostname }};
@@ -14,7 +14,7 @@ server {
 
 And you have a JSON file with the data, `nginx.json`:
 
-```json
+``` json
 {
     "nginx":{
         "hostname": "localhost",
@@ -25,21 +25,19 @@ And you have a JSON file with the data, `nginx.json`:
 
 This is how you render it into a working configuration file:
 
-```bash
+``` bash
 $ jj2 -f json nginx.j2 nginx.json > nginx.conf
 ```
 
 The output is saved to `nginx.conf`:
 
-```
-server {
-  listen 80;
-  server_name localhost;
+    server {
+      listen 80;
+      server_name localhost;
 
-  root /var/www/project;
-  index index.htm;
-}
-```
+      root /var/www/project;
+      index index.htm;
+    }
 
 Alternatively, you can use the `-o nginx.conf` option.
 
@@ -47,14 +45,14 @@ Alternatively, you can use the `-o nginx.conf` option.
 
 Suppose, you have a very simple template, `person.xml`:
 
-```jinja2
+``` jinja2
 <data><name>{{ name }}</name><age>{{ age }}</age></data>
 ```
 
-What is the easiest way to use jj2 here?
-Use environment variables in your bash script:
+What is the easiest way to use jj2 here? Use environment variables in your bash
+script:
 
-```bash
+``` bash
 $ export name=Andrew
 $ export age=31
 $ jj2 /tmp/person.xml
@@ -63,14 +61,13 @@ $ jj2 /tmp/person.xml
 
 ## Using environment variables
 
-Even when you use yaml or json as the data source, you can always access environment variables
-using the `env()` function:
+Even when you use yaml or json as the data source, you can always access
+environment variables using the `env()` function:
 
-```jinja2
+``` jinja2
 Username: {{ login }}
 Password: {{ env("APP_PASSWORD") }}
 ```
-
 
 ## Usage
 

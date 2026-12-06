@@ -1,7 +1,7 @@
 ## Filters
 
-
 ### `docker_link(value, format='{addr}:{port}')`
+
 Given a Docker Link environment variable value, format it into something else.
 
 This first parses a Docker Link value like this:
@@ -10,35 +10,40 @@ This first parses a Docker Link value like this:
 
 Into a dict:
 
-```python
+``` python
 {'proto': 'tcp', 'addr': '172.17.0.5', 'port': '5432'}
 ```
 
-And then uses `format` to format it, where the default format is '{addr}:{port}'.
+And then uses `format` to format it, where the default format is
+'{addr}:{port}'.
 
-More info here: [Docker Links](https://docs.docker.com/userguide/dockerlinks/)
+More info here: [Docker Links]
+
+[Docker Links]: https://docs.docker.com/userguide/dockerlinks/
 
 ### `env(varname, default=None)`
+
 Use an environment variable's value inside your template.
 
-This filter is available even when your data source is something other that the environment.
+This filter is available even when your data source is something other that the
+environment.
 
 Example:
 
-```jinja2
+``` jinja2
 User: {{ user_login }}
 Pass: {{ "USER_PASSWORD"|env }}
 ```
 
 You can provide the default value:
 
-```jinja2
+``` jinja2
 Pass: {{ "USER_PASSWORD"|env("-none-") }}
 ```
 
 For your convenience, it's also available as a function:
 
-```jinja2
+``` jinja2
 User: {{ user_login }}
 Pass: {{ env("USER_PASSWORD") }}
 ```

@@ -19,8 +19,8 @@ Subject line:
     `.claude/`. Code written with the help of an agent takes the area of the code.
   - `linting`: code changes made for ruff's rules, by its fixes or by hand. The ruff
     configuration itself is `tooling`.
-  - `linting/style`: formatting only, as `ruff format` and the whitespace hooks do it, with
-    no change in behaviour.
+  - `linting/style`: formatting only, as `ruff format`, the Markdown formatting and the
+    whitespace hooks do it, with no change in behaviour.
 - `/` makes an area more specific, like a directory path: `tooling/ci`, `docs/readme`,
   `cli/options`. Do not use `/` to combine two areas.
 - When a change touches several parts, use the area of the part whose change is the reason
@@ -100,10 +100,10 @@ the log free of one commit per entry.
 ### git blame
 
 List a commit in `.git-blame-ignore-revs` when all its changes are made by a tool and keep
-the behaviour: `ruff format`, the whitespace hooks (`trailing-whitespace`,
-`end-of-file-fixer`), and ruff's safe fixes (`ruff check --fix`, without
-`--unsafe-fixes`). `git blame` then shows who wrote each line before. Do not list commits
-with unsafe or manual fixes.
+the behaviour: `ruff format`, the Markdown formatting (`make markdown-fmt-all`), the
+whitespace hooks (`trailing-whitespace`, `end-of-file-fixer`), and ruff's safe fixes
+(`ruff check --fix`, without `--unsafe-fixes`). `git blame` then shows who wrote each line
+before. Do not list commits with unsafe or manual fixes.
 
 ## Code style
 
@@ -143,6 +143,11 @@ ruff checks and formats the code (`make check`). Install the git hooks once with
 
       # XXX: Reads the whole data file into memory. Remove this marker when data
       #   files are parsed as streams.
+
+## Markdown
+
+Format Markdown files with pandoc 3.9 or later, through make: `make markdown-fmt/<file>`
+for one file, or `make markdown-fmt-all` for the files in `MARKDOWN_FILES` in the Makefile.
 
 ## Tests
 

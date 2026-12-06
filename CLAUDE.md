@@ -73,6 +73,21 @@ in a work session. Describe the problem in the message, or refer to a GitHub iss
 Do not make placeholder commits (`x`, `f`, `wip`). To correct an earlier commit,
 use `git commit --fixup=<sha>` and squash it with `git rebase --autosquash` before pushing.
 
+Pushed commits may be rewritten and force-pushed (`git push --force-with-lease`), except a
+commit that a release tag points to and the commits before it. A rewrite must not leave a
+release tag off the branch it was released from.
+
+### Changelog
+
+Collect the entries for `CHANGELOG.md` in one floating commit,
+`changelog: Added the unreleased changes.`, under the heading `## Unreleased`. This keeps
+the log free of one commit per entry.
+
+- Keep the floating commit last on the branch. Fold each new entry into it with
+  `git commit --fixup` and `git rebase --autosquash`, and move it after new commits.
+- At a release, replace `## Unreleased` with the version and date. The commit is then
+  frozen, and the next entry starts a new floating commit.
+
 ### git blame
 
 List a commit in `.git-blame-ignore-revs` when all its changes are made by a tool and keep

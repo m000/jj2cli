@@ -13,8 +13,8 @@ from pathlib import Path
 import yaml
 
 from .context import nest
-from .errors import JJ2Error
 from .defaults import CONTEXT_FORMATS_ALIASES, yaml_load
+from .errors import JJ2Error
 
 # A context destination: Python-style names, separated by dots (app.host).
 DEST_PATTERN = re.compile(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*')

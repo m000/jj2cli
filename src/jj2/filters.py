@@ -41,7 +41,7 @@ def docker_link(value, fmt='{addr}:{port}'):
     # Parse the value
     m = re.match(r'(?P<proto>.+)://' r'(?P<addr>.+):' r'(?P<port>.+)$', value)
     if not m:
-        raise ValueError('The provided value does not seems to be a Docker link: {0}'.format(value))
+        raise ValueError(f'The provided value does not seems to be a Docker link: {value}')
     d = m.groupdict()
 
     # Format

@@ -1,6 +1,5 @@
 import importlib.util
 import inspect
-import io
 import logging
 import os
 import sys
@@ -42,9 +41,9 @@ class FilePathLoader(jinja2.BaseLoader):
 
         # Read
         try:
-            with io.open(template, 'rt', encoding=self.encoding) as f:
+            with open(template, encoding=self.encoding) as f:
                 contents = f.read()
-        except IOError:
+        except OSError:
             raise jinja2.TemplateNotFound(template)
 
         # Finish

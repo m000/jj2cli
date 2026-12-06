@@ -1,5 +1,4 @@
 import argparse
-import io
 import logging
 import os
 import sys
@@ -166,7 +165,7 @@ def render_command(argv):
 
     # -o
     if args.output_file:
-        with io.open(args.output_file, 'wt', encoding='utf-8') as f:
+        with open(args.output_file, 'w', encoding='utf-8') as f:
             f.write(result.decode('utf-8'))
             f.close()
         return b''

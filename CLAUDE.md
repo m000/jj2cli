@@ -89,6 +89,14 @@ the log free of one commit per entry.
 - At a release, replace `## Unreleased` with the version and date. The commit is then
   frozen, and the next entry starts a new floating commit.
 
+### Branches
+
+- `master-next` is the development branch. New commits go there, and it may be
+  force-pushed (see Fixups).
+- `master` is the latest release, and the default branch on GitHub. At a release,
+  fast-forward it to the release commit: `git push origin <tag>^{commit}:master`.
+  Never force-push it.
+
 ### git blame
 
 List a commit in `.git-blame-ignore-revs` when all its changes are made by a tool and keep

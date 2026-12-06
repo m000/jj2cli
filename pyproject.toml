@@ -41,6 +41,7 @@ jj2 = "jj2:render"
 
 [dependency-groups]
 dev = [
+  "prek>=0.6.0",
   "pytest>=9",
   "pytest-cov>=7",
   "pytest-mock>=3.14",
@@ -100,3 +101,42 @@ inline-quotes = "single"  # Matches quote-style of ruff format. Docstrings keep 
 
 [tool.ruff.format]
 quote-style = "single"
+
+# Git hooks, run by prek (https://prek.j178.dev). Install them with `make hooks`.
+# ruff and uv run from the project environment, so they match uv.lock and CI.
+[[tool.prek.repos]]
+repo = "local"
+
+[[tool.prek.repos.hooks]]
+id = "ruff-check"
+name = "ruff check"
+language = "system"
+entry = "uv run --locked ruff check --fix --force-exclude"
+types_or = ["python", "pyi"]
+
+[[tool.prek.repos.hooks]]
+id = "ruff-format"
+name = "ruff format"
+language = "system"
+entry = "uv run --locked ruff format --force-exclude"
+types_or = ["python", "pyi", "markdown"]
+
+[[tool.prek.repos.hooks]]
+id = "uv-lock"
+name = "uv lock --check"
+language = "system"
+entry = "uv lock --check"
+files = '^(pyproject\.toml|uv\.lock)$'
+pass_filenames = false
+
+# No check-toml: prek reads its config from pyproject.toml, the only TOML file, so it
+# fails on a TOML syntax error before any hook runs.
+[[tool.prek.repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-merge-conflict" },     # Leftover <<<<<<< and >>>>>>> markers.
+  { id = "check-yaml" },               # YAML syntax: the workflows and the test data.
+  { id = "check-added-large-files" },  # New files over 500 KB.
+  { id = "end-of-file-fixer" },        # Exactly one newline at the end of a file.
+  { id = "trailing-whitespace" },      # No spaces at the end of a line.
+]

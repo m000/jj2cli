@@ -32,7 +32,7 @@ UNEXPECTED_ERROR = (
 
 
 def render_command(argv):
-    """ Pure render command
+    """Pure render command
     :param argv: Command-line arguments
     :type argv: list
     :return: Rendered template
@@ -43,65 +43,100 @@ def render_command(argv):
         prog='jj2',
         description='Renders Jinja2 templates from the command line.',
         epilog='',
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     p_input = parser.add_argument_group('input options')
     p_output = parser.add_argument_group('output options')
     p_custom = parser.add_argument_group('customization options')
 
     ### optional arguments ##########################################
-    parser.add_argument('-V', '--version', action='version',
-            version='jj2 {0}, Jinja2 {1}'.format(*version_info))
-    parser.add_argument('-v', '--verbose', action='count', default=0,
-            help='Increase verbosity.')
+    parser.add_argument(
+        '-V', '--version', action='version', version='jj2 {0}, Jinja2 {1}'.format(*version_info)
+    )
+    parser.add_argument('-v', '--verbose', action='count', default=0, help='Increase verbosity.')
     ### input options ###############################################
     p_input.add_argument('template', help='Template file to process.')
-    p_input.add_argument('data', nargs='+', default=[], type=parsers.InputDataType(),
-            help='Input data specification: [<dest>=]<source>[:<format>]. '
-            'Multiple sources in different formats can be specified. '
-            'They are squashed into one context, from left to right. '
-            '<source> is a file, or - or nothing for stdin. '
-            '<format> overrides the format given by the file extension. '
-            '<dest> puts the data under a key, or a dotted key path (app.host=host.yaml).')
-    p_input.add_argument('-U', '--undefined', default='strict',
-            dest='undefined', choices=Jinja2TemplateRenderer.UNDEFINED,
-            help='Set the Jinja2 beahaviour for undefined variables.)')
-    p_input.add_argument('-I', '--ignore-missing', action='store_true',
-            help='Ignore any missing data files.')
-    p_input.add_argument('-f', '--fallback-format',
-            default='ini', choices=CONTEXT_FORMATS,
-            help='Specify fallback data format. '
-            'Used for data with no specified format and no appropriate extension.')
+    p_input.add_argument(
+        'data',
+        nargs='+',
+        default=[],
+        type=parsers.InputDataType(),
+        help='Input data specification: [<dest>=]<source>[:<format>]. '
+        'Multiple sources in different formats can be specified. '
+        'They are squashed into one context, from left to right. '
+        '<source> is a file, or - or nothing for stdin. '
+        '<format> overrides the format given by the file extension. '
+        '<dest> puts the data under a key, or a dotted key path (app.host=host.yaml).',
+    )
+    p_input.add_argument(
+        '-U',
+        '--undefined',
+        default='strict',
+        dest='undefined',
+        choices=Jinja2TemplateRenderer.UNDEFINED,
+        help='Set the Jinja2 beahaviour for undefined variables.)',
+    )
+    p_input.add_argument(
+        '-I', '--ignore-missing', action='store_true', help='Ignore any missing data files.'
+    )
+    p_input.add_argument(
+        '-f',
+        '--fallback-format',
+        default='ini',
+        choices=CONTEXT_FORMATS,
+        help='Specify fallback data format. '
+        'Used for data with no specified format and no appropriate extension.',
+    )
     ### output options ##############################################
-    p_output.add_argument('-o', metavar='outfile', dest='output_file',
-            help="Output to a file instead of stdout.")
-    p_output.add_argument('--no-compact', action='store_true', dest='no_compact',
-            help='Do not compact space around Jinja2 blocks.')
+    p_output.add_argument(
+        '-o', metavar='outfile', dest='output_file', help='Output to a file instead of stdout.'
+    )
+    p_output.add_argument(
+        '--no-compact',
+        action='store_true',
+        dest='no_compact',
+        help='Do not compact space around Jinja2 blocks.',
+    )
     ### customization ###############################################
-    p_custom.add_argument('--filters', nargs='+', default=[],
-            metavar='python-file', dest='filters',
-            help='Load the top-level functions from the specified file(s) as Jinja2 filters.')
-    p_custom.add_argument('--tests', nargs='+', default=[],
-            metavar='python-file', dest='tests',
-            help='Load the top-level functions from the specified file(s) as Jinja2 tests.')
-    p_custom.add_argument('--customize', default=None,
-            metavar='python-file', dest='customize',
-            help='Load custom jj2 behavior from a Python file.')
+    p_custom.add_argument(
+        '--filters',
+        nargs='+',
+        default=[],
+        metavar='python-file',
+        dest='filters',
+        help='Load the top-level functions from the specified file(s) as Jinja2 filters.',
+    )
+    p_custom.add_argument(
+        '--tests',
+        nargs='+',
+        default=[],
+        metavar='python-file',
+        dest='tests',
+        help='Load the top-level functions from the specified file(s) as Jinja2 tests.',
+    )
+    p_custom.add_argument(
+        '--customize',
+        default=None,
+        metavar='python-file',
+        dest='customize',
+        help='Load custom jj2 behavior from a Python file.',
+    )
 
     args = parser.parse_args(argv[1:])
-    logging.basicConfig(format=LOGFORMAT, level=LOGLEVELS[min(args.verbose, len(LOGLEVELS)-1)])
-    logging.debug("PARSED_ARGS render_command: %s", args)
+    logging.basicConfig(format=LOGFORMAT, level=LOGLEVELS[min(args.verbose, len(LOGLEVELS) - 1)])
+    logging.debug('PARSED_ARGS render_command: %s', args)
 
     # Customization
     if args.customize is not None:
-        customize = CustomizationModule(
-            load_python_file(args.customize, 'customize-module')
-        )
+        customize = CustomizationModule(load_python_file(args.customize, 'customize-module'))
     else:
         customize = CustomizationModule(None)
 
     # Read data based on specs.
-    data = [d.parse(ignore_missing=args.ignore_missing, fallback_format=args.fallback_format) for d in args.data]
+    data = [
+        d.parse(ignore_missing=args.ignore_missing, fallback_format=args.fallback_format)
+        for d in args.data
+    ]
 
     # Squash data into a single context.
     context = reduce(dict_squash, data, {})
@@ -110,8 +145,13 @@ def render_command(argv):
     context = customize.alter_context(context)
 
     # Renderer
-    renderer = Jinja2TemplateRenderer(os.getcwd(), args.undefined, args.no_compact, j2_env_params=customize.j2_environment_params())
-    customize.j2_environment(renderer._env) # pylint: disable=protected-access
+    renderer = Jinja2TemplateRenderer(
+        os.getcwd(),
+        args.undefined,
+        args.no_compact,
+        j2_env_params=customize.j2_environment_params(),
+    )
+    customize.j2_environment(renderer._env)  # pylint: disable=protected-access
 
     # Filters, Tests
     renderer.register_filters(filters.EXTRA_FILTERS)
@@ -136,7 +176,7 @@ def render_command(argv):
 
 
 def render():
-    """ CLI entry point for rendering templates. """
+    """CLI entry point for rendering templates."""
     # NB: argparse ends the run with SystemExit for -h, --version (code 0) and
     #   usage errors (code 2). It is not caught, so the code reaches the shell.
     try:

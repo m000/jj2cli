@@ -1,9 +1,10 @@
-""" j2cli main file """
+"""j2cli main file"""
+
 import importlib.metadata
 
-__author__  = "Manolis Stamatogiannakis"
-__email__   = "mstamat@gmail.com"
-__version__ =  importlib.metadata.version('jj2')
+__author__ = 'Manolis Stamatogiannakis'
+__email__ = 'mstamat@gmail.com'
+__version__ = importlib.metadata.version('jj2')
 
 from jj2.cli import render
 

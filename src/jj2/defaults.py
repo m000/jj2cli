@@ -2,14 +2,15 @@ import itertools
 
 # Jinja2 extensions loaded by jj2.
 JINJA2_ENABLED_EXTENSIONS = (
-        'jinja2.ext.i18n',
-        'jinja2.ext.do',
-        'jinja2.ext.loopcontrols',
+    'jinja2.ext.i18n',
+    'jinja2.ext.do',
+    'jinja2.ext.loopcontrols',
 )
 
 # Set yaml_loader for parsers.
 try:
     import yaml
+
     try:
         _yaml_loader = yaml.FullLoader
     except AttributeError:
@@ -25,7 +26,9 @@ if yaml_load is None:
 
 # Format aliases dictionary.
 # COMPAT: Chaining used instead of unpacking (*) for backwards compatibility.
-CONTEXT_FORMATS_ALIASES = dict(itertools.chain(
+CONTEXT_FORMATS_ALIASES = dict(
+    itertools.chain(
         zip(CONTEXT_FORMATS, CONTEXT_FORMATS),
-        filter(lambda t: t[1] in CONTEXT_FORMATS, [('yml', 'yaml')])
-))
+        filter(lambda t: t[1] in CONTEXT_FORMATS, [('yml', 'yaml')]),
+    )
+)

@@ -90,7 +90,6 @@ select = [
 ]
 ignore = [
   "E731",  # Lambdas are our friends.
-  "Q000",  # We don't mind double quotes. For now...
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -100,7 +99,8 @@ ignore = [
 [tool.ruff.lint.mccabe]
 max-complexity = 15
 
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"  # Matches quote-style of ruff format. Docstrings keep """.
+
 [tool.ruff.format]
-# Keep the existing quotes for now. The project may switch to single quotes
-# during the lint cleanup (then also set flake8-quotes inline-quotes = "single").
-quote-style = "preserve"
+quote-style = "single"

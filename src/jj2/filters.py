@@ -1,4 +1,5 @@
-""" Additional Jinja2 filters """
+"""Additional Jinja2 filters"""
+
 import os
 import re
 from shlex import quote as sh_quote
@@ -8,7 +9,7 @@ from jinja2 import is_undefined, pass_context
 
 
 def docker_link(value, fmt='{addr}:{port}'):
-    """ Given a Docker Link environment variable value, format it into something else.
+    """Given a Docker Link environment variable value, format it into something else.
         XXX: The name of the filter is not very informative. This is actually a partial URI parser.
 
     This first parses a Docker Link value like this:
@@ -48,31 +49,31 @@ def docker_link(value, fmt='{addr}:{port}'):
 
 
 def env(varname, default=None):
-    """ Use an environment variable's value inside your template.
+    """Use an environment variable's value inside your template.
 
-        This filter is available even when your data source is something other that the environment.
+    This filter is available even when your data source is something other that the environment.
 
-        Example:
+    Example:
 
-        ```jinja2
-        User: {{ user_login }}
-        Pass: {{ "USER_PASSWORD"|env }}
-        ```
+    ```jinja2
+    User: {{ user_login }}
+    Pass: {{ "USER_PASSWORD"|env }}
+    ```
 
-        You can provide the default value:
+    You can provide the default value:
 
-        ```jinja2
-        Pass: {{ "USER_PASSWORD"|env("-none-") }}
-        ```
+    ```jinja2
+    Pass: {{ "USER_PASSWORD"|env("-none-") }}
+    ```
 
-        For your convenience, it's also available as a function:
+    For your convenience, it's also available as a function:
 
-        ```jinja2
-        User: {{ user_login }}
-        Pass: {{ env("USER_PASSWORD") }}
-        ```
+    ```jinja2
+    User: {{ user_login }}
+    Pass: {{ env("USER_PASSWORD") }}
+    ```
 
-        Notice that there must be quotes around the environment variable name
+    Notice that there must be quotes around the environment variable name
     """
     if default is None:
         # Raise KeyError when not provided
@@ -83,11 +84,11 @@ def env(varname, default=None):
 
 
 def align_suffix(text, delim, column=None, spaces_after_delim=1):
-    """ Align the suffixes of lines in text, starting from the specified delim.
+    """Align the suffixes of lines in text, starting from the specified delim.
 
-        Example: XXX
+    Example: XXX
     """
-    s=''
+    s = ''
 
     if column is None or column == 'auto':
         column = max(map(lambda ln: ln.find(delim), text.splitlines()))
@@ -103,7 +104,13 @@ def align_suffix(text, delim, column=None, spaces_after_delim=1):
             s += ln[0] + delim + ln[1] + os.linesep
         else:
             # align
-            s += ln[0].rstrip().ljust(column) + delim + spaces_after_delim*' ' + ln[1].strip() + os.linesep
+            s += (
+                ln[0].rstrip().ljust(column)
+                + delim
+                + spaces_after_delim * ' '
+                + ln[1].strip()
+                + os.linesep
+            )
 
     align_suffix.column_previous = column
     return s
@@ -114,8 +121,7 @@ align_suffix.column_previous = None
 
 @pass_context
 def ctxlookup(context, key):
-    """ Lookup the value of a key in the template context.
-    """
+    """Lookup the value of a key in the template context."""
     v = context
     try:
         for k in key.split('.'):
@@ -124,9 +130,9 @@ def ctxlookup(context, key):
     except KeyError:
         return context.environment.undefined(name=key)
 
-def sh_opt(text, name, delim=" ", quote=False):
-    """ Format text as a command line option.
-    """
+
+def sh_opt(text, name, delim=' ', quote=False):
+    """Format text as a command line option."""
     if not text:
         return ''
     if quote:
@@ -134,9 +140,8 @@ def sh_opt(text, name, delim=" ", quote=False):
     return '%s%s%s' % (name, delim, text)
 
 
-def sh_optq(text, name, delim=" "):
-    """ Quote text and format as a command line option.
-    """
+def sh_optq(text, name, delim=' '):
+    """Quote text and format as a command line option."""
     return sh_opt(text, name, delim, quote=True)
 
 

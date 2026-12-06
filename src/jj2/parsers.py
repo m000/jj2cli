@@ -72,7 +72,7 @@ class InputDataType:
 
         # check for formats that don't use file input
         if fmt == 'ENV' and path is not None:
-            logging.warning("Ignoring source for %s format: %s", fmt, path)
+            logging.warning('Ignoring source for %s format: %s', fmt, path)
             path = None
 
         # NB: The file is not opened here. argparse calls this while it parses the
@@ -154,11 +154,10 @@ class InputData:
                 where += f':{mark.line + 1}:{mark.column + 1}'
             raise JJ2Error(f'{where}: {e.problem}') from e
         except (ValueError, configparser.Error, yaml.YAMLError) as e:
-            raise JJ2Error(f"{self.source}: {' '.join(str(e).split())}") from e
+            raise JJ2Error(f'{self.source}: {" ".join(str(e).split())}') from e
 
     def _parse_ENV(self, _text):
-        """Loads data from shell environment.
-        """
+        """Loads data from shell environment."""
         return os.environ.copy()
 
     def _parse_env(self, text):
@@ -172,11 +171,11 @@ class InputData:
         return dotenv_values(stream=io.StringIO(text), interpolate=False)
 
     def _parse_ini(self, text):
-        """Parses windows-style ini files.
-        """
+        """Parses windows-style ini files."""
+
         class MyConfigParser(configparser.ConfigParser):
             def as_dict(self):
-                """ Export as dict
+                """Export as dict
                 :rtype: dict
                 """
                 d = dict(self._sections)
@@ -184,6 +183,7 @@ class InputData:
                     d[k] = dict(self._defaults, **d[k])
                     d[k].pop('__name__', None)
                 return d
+
         ini = MyConfigParser()
         ini.read_string(text, source=self.source)
         return ini.as_dict()
@@ -193,5 +193,5 @@ class InputData:
 
     def _parse_yaml(self, text):
         if yaml_load is None:
-            raise RuntimeError("YAML data parser invoked, but no YAML support is present.")
+            raise RuntimeError('YAML data parser invoked, but no YAML support is present.')
         return yaml_load(text)

@@ -1,6 +1,5 @@
-
 class CustomizationModule:
-    """ The interface for customization functions, defined as module-level functions """
+    """The interface for customization functions, defined as module-level functions"""
 
     def __init__(self, module=None):
         if module is not None:
@@ -30,4 +29,5 @@ class CustomizationModule:
 
     _IMPORTED_METHOD_NAMES = [
         f.__name__
-        for f in (j2_environment_params, j2_environment, alter_context, extra_filters, extra_tests)]
+        for f in (j2_environment_params, j2_environment, alter_context, extra_filters, extra_tests)
+    ]

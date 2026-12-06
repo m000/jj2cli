@@ -14,14 +14,14 @@ from .defaults import JINJA2_ENABLED_EXTENSIONS
 
 
 def load_python_file(path, name):
-    """ Load a Python file as a new module, and return the module.
+    """Load a Python file as a new module, and return the module.
 
     The module is executed again on each call, also when a module with the
     same name has been loaded before.
     """
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
-        raise ImportError("Cannot load Python file: %s" % path)
+        raise ImportError('Cannot load Python file: %s' % path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -29,7 +29,7 @@ def load_python_file(path, name):
 
 
 class FilePathLoader(jinja2.BaseLoader):
-    """ Custom Jinja2 template loader which just loads a single template file """
+    """Custom Jinja2 template loader which just loads a single template file"""
 
     def __init__(self, cwd, encoding='utf-8'):
         self.cwd = cwd
@@ -38,7 +38,7 @@ class FilePathLoader(jinja2.BaseLoader):
     def get_source(self, environment, template):
         # Path
         filename = os.path.join(self.cwd, template)
-        logging.debug("TEMPLATE_PATH %s", filename)
+        logging.debug('TEMPLATE_PATH %s', filename)
 
         # Read
         try:
@@ -53,12 +53,12 @@ class FilePathLoader(jinja2.BaseLoader):
 
 
 class Jinja2TemplateRenderer:
-    """ Template renderer """
+    """Template renderer"""
 
     UNDEFINED = {
-        'strict': jinja2.StrictUndefined, # raises errors for undefined variables
-        'normal': jinja2.Undefined,       # can be printed/iterated - error on other operations
-        'debug': jinja2.DebugUndefined,   # return the debug info when printed
+        'strict': jinja2.StrictUndefined,  # raises errors for undefined variables
+        'normal': jinja2.Undefined,  # can be printed/iterated - error on other operations
+        'debug': jinja2.DebugUndefined,  # return the debug info when printed
     }
 
     def __init__(self, cwd, undefined='strict', no_compact=False, j2_env_params=None):
@@ -73,9 +73,7 @@ class Jinja2TemplateRenderer:
 
         # Environment
         self._env = jinja2.Environment(**j2_env_params)
-        self._env.globals.update(dict(
-            env=filters.env
-        ))
+        self._env.globals.update(dict(env=filters.env))
 
     def register_filters(self, filters):
         self._env.filters.update(filters)
@@ -91,10 +89,12 @@ class Jinja2TemplateRenderer:
 
     def _import_functions(self, filename):
         m = load_python_file(filename, 'imported-funcs')
-        return dict((name, func) for name, func in inspect.getmembers(m) if inspect.isfunction(func))
+        return dict(
+            (name, func) for name, func in inspect.getmembers(m) if inspect.isfunction(func)
+        )
 
     def render(self, template_path, context):
-        """ Render a template
+        """Render a template
         :param template_path: Path to the template file
         :type template_path: basestring
         :param context: Template data
@@ -102,7 +102,4 @@ class Jinja2TemplateRenderer:
         :return: Rendered template
         :rtype: basestring
         """
-        return self._env \
-            .get_template(template_path) \
-            .render(context) \
-            .encode('utf-8')
+        return self._env.get_template(template_path).render(context).encode('utf-8')

@@ -64,25 +64,25 @@ The following planned/implemented features differentiate jj2 from its upstreams.
 ### Installation
 
 ``` sh
-# as a standalone tool, with uv
+# Install jj2 as a standalone tool with uv:
 $ uv tool install jj2
-# or with pip
+# Or install jj2 with pip:
 $ pip install jj2
 ```
 
-To run jj2 once, without installing it:
+To run jj2 one time without installation, use `uvx`:
 
 ``` sh
 $ uvx jj2 config.j2 config.json
 ```
 
-To try the development branch:
+To install the development branch, use its Git URL:
 
 ``` sh
 $ uv tool install git+https://github.com/m000/jj2@master-next
 ```
 
-In a checkout of the repository, run jj2 from the project environment:
+In a clone of the repository, run jj2 in the project environment:
 
 ``` sh
 $ uv run jj2 config.j2 config.json
@@ -92,14 +92,15 @@ $ uv run python -m jj2 config.j2 config.json
 ### Basic usage
 
 ``` sh
-# render config from template config.j2
+# Render the template config.j2 with the data in config.json.
+# Write the result to the file config.
 $ jj2 config.j2 config.json -o config
 
-# render using yaml data from stdin
+# Render the template with YAML data from stdin.
 $ wget -O - http://example.com/config.yml | jj2 config.j2 :yaml
 ```
 
-For an extensive list of examples, see [docs/examples.md].
+For more examples, see [docs/examples.md].
 
 [docs/examples.md]: https://github.com/m000/jj2/blob/master/docs/examples.md
 
@@ -107,16 +108,18 @@ For an extensive list of examples, see [docs/examples.md].
 
 ### Supported formats
 
-jj2 supports importing context from several different sources:
+jj2 reads the context in these formats:
 
-- [JSON][]: A language-independent data-serialization format, originally derived
-  from JavaScript.
-- [YAML][]: A data-serialization language, designed to be human-readable.
-- [INI][]: Windows-style configuration files.
-- env: [Unix-style] environment variable assignments, as in `.env` files.
-- ENV: The environment variables of the jj2 process.
+- [JSON][]: a data format that many programming languages use. It comes from
+  JavaScript.
+- [YAML][]: a data format that is easy for persons to read.
+- [INI][]: the configuration file format of Windows.
+- env: a file with [Unix-style] environment variable assignments, as in `.env`
+  files.
+- ENV: the environment variables of the jj2 process. This format does not read a
+  file.
 
-For examples with each supported format, see [docs/formats.md].
+For an example of each format, see [docs/formats.md].
 
 [JSON]: https://en.wikipedia.org/wiki/JSON
 [YAML]: https://en.wikipedia.org/wiki/YAML
@@ -134,28 +137,28 @@ will be used for rendering. The order of squashing is *from left to right*. That
 is, the contents of a data file may be overridden by any data files specified
 *after it* on the command line.
 
-Here is a simple example illustrating how context squashing works:
+This example shows how jj2 squashes two files:
 
-- `a.json` contents:
+- The data in `a.json`:
 
   ``` json
   {"a": 1, "c": {"x": 2, "y": 3}}
   ```
 
-- `b.json` contents:
+- The data in `b.json`:
 
   ``` json
   {"b": 2, "c": {"y": 4}}
   ```
 
-- effective context when rendering with `a.json` and `b.json` (in that order):
+- The context for `jj2 template.j2 a.json b.json`:
 
   ``` json
   {"a": 1, "b": 2, "c": {"x": 2, "y": 4}}
   ```
 
-A `null` value removes its key from the context. So does a YAML key without a
-value.
+A key with the value `null` is removed from the context. A YAML key with no
+value is also removed.
 
 ### Loading data as a context subtree
 
@@ -166,79 +169,81 @@ as a *data spec*:
 
     [dest=]path[:format]
 
-- `path`: a data file, or `-` (or nothing) for stdin.
-- `format`: overrides the format given by the file extension, e.g.
-  `settings.cfg:ini`.
-- `dest`: the *context destination*, a key or a dotted key path to put the data
-  under, e.g. `web=nginx.json` or `app.host=host.yaml`. The part before the
-  first `=` is a destination only if it is a dotted name, so a path like
-  `./a=b.json` still works.
+- `path`: the data file. For stdin, use `-` or no path.
+- `format`: the format of the data. It replaces the format of the file
+  extension. For example: `settings.cfg:ini`.
+- `dest`: the *context destination*. This is a key or a dotted key path. jj2
+  puts the data under it. For example: `web=nginx.json` or `app.host=host.yaml`.
+  jj2 uses the part before the first `=` as a destination only if it is a dotted
+  name. Thus, a path such as `./a=b.json` also works.
 
-A source whose top level is a list or a single value, such as a JSON array,
-needs a destination: `items=list.json`. An empty YAML file gives no data.
+If the top level of a source is a list or a single value, the source must have a
+destination. For example: `items=list.json`. An empty YAML file gives no data.
 
-jj2 expands a leading `~` in the path itself, because shells do not always do it
-after `dest=`: zsh never does by default, and bash does not after a dotted key
-path.
+jj2 expands a `~` at the start of the path. The shell does not always do this
+after `dest=`: zsh does not do it by default, and bash does not do it after a
+dotted key path.
 
-| Data spec            | Where the data goes                                        |
-|----------------------|------------------------------------------------------------|
-| `nginx.json`         | the top level                                              |
-| `web=nginx.json`     | under `web`: `{{ web.hostname }}`                          |
-| `app.host=host.yaml` | under `app.host`, squashed with the other data under `app` |
-| `settings.cfg:ini`   | the top level, read as INI                                 |
-| `web=-:json`         | under `web`, read as JSON from stdin                       |
-| `env=:ENV`           | under `env`, from the environment variables                |
+| Data spec            | Where jj2 puts the data                                  |
+|----------------------|----------------------------------------------------------|
+| `nginx.json`         | at the top level                                         |
+| `web=nginx.json`     | under `web`: `{{ web.hostname }}`                        |
+| `app.host=host.yaml` | under `app.host`, merged with the other data under `app` |
+| `settings.cfg:ini`   | at the top level, read as INI                            |
+| `web=-:json`         | under `web`, read as JSON from stdin                     |
+| `env=:ENV`           | under `env`, from the environment variables              |
 
 > [!NOTE]
-> A data spec that starts with `-`, such as `-:json`, looks like an option to
-> the argument parser. Write it as `:json`, or put `--` before it:
+> The argument parser reads a data spec that starts with `-` as an option. For
+> example: `-:json`. Write `:json` in its place, or put `--` before it:
 > `jj2 config.j2 -- -:json`.
 
 > [!TIP]
-> In zsh, pressing <kbd>Tab</kbd> after `dest=` does not complete the path by
-> default, because zsh treats `web=ngi` as a single word. Add
-> `setopt magic_equal_subst` to your `~/.zshrc` to complete after `=`, or
-> complete the path first and then add `dest=` in front of it. bash completes
-> after `=` without any setup.
+> By default, zsh does not complete a path after `dest=` when you push
+> <kbd>Tab</kbd>. zsh reads `web=ngi` as one word. To complete after `=`, add
+> `setopt magic_equal_subst` to your `~/.zshrc`. Or complete the path first, and
+> then type `dest=` in front of it. bash completes after `=` without changes.
 
 ## Reference
 
-`jj2` accepts the following arguments:
+`jj2` uses these arguments:
 
-- `template`: Jinja2 template file to render.
-- `data`: one or more data specs, `[dest=]path[:format]`. See [Loading data as a
-  context subtree].
+- `template`: the Jinja2 template file to render.
+- `data`: one or more data specs, `[dest=]path[:format]`. Refer to [Loading data
+  as a context subtree].
 
 Options:
 
-- `-f FORMAT`, `--fallback-format FORMAT`: format for data with no format in its
-  data spec and no known file extension. The default is `ini`.
-- `-I`, `--ignore-missing`: skip data files that do not exist, instead of
-  stopping with an error.
-- `-o outfile`: write the rendered template to a file, instead of stdout.
-- `-U MODE`, `--undefined MODE`: the behaviour for undefined variables: `strict`
-  (default), `normal` or `debug`. Refer to the [Jinja2 docs] for details.
+- `-f FORMAT`, `--fallback-format FORMAT`: the format of data that has no format
+  in its data spec and no known file extension. The default is `ini`.
+- `-I`, `--ignore-missing`: ignore data files that do not exist. Without this
+  option, jj2 stops with an error.
+- `-o outfile`: write the result to a file. Without this option, jj2 writes to
+  stdout.
+- `-U MODE`, `--undefined MODE`: what jj2 does with undefined variables:
+  `strict` (the default), `normal` or `debug`. Refer to the [Jinja2 docs].
 - `--no-compact`: keep the whitespace around Jinja2 blocks.
 - `--filters filters.py ...`: load the top-level functions of one or more Python
   files as Jinja2 filters.
 - `--tests tests.py ...`: load the top-level functions of one or more Python
   files as Jinja2 tests.
-- `--customize custom.py`: a Python file that implements hooks to fine-tune the
-  jj2 behaviour. This is fairly advanced stuff, use it only if you really need
-  to customize the way Jinja2 is initialized. See [Advanced customization] for
-  more info.
-- `-v`, `--verbose`: show more messages; repeat it for more.
+- `--customize custom.py`: load hooks from a Python file. The hooks change how
+  jj2 sets up Jinja2. Use this option only if the other options are not
+  sufficient. Refer to [Advanced customization].
+- `-v`, `--verbose`: show more messages. Give the option more times for more
+  messages.
 - `-V`, `--version`: show the versions of jj2 and Jinja2.
 
 > [!NOTE]
-> `--filters` and `--tests` take all the files that follow them, including the
-> template and the data. Put them after the template and the data, or use
-> `--filters=filters.py`.
+> `--filters` and `--tests` take all the arguments that follow them. This
+> includes the template and the data. Put these options after the template and
+> the data, or write them as `--filters=filters.py`.
 
-To use the environment variables as data, use the `ENV` format: `:ENV` puts them
-in the top level, `env=:ENV` under `env`. The `env` format reads a file with
-variable assignments instead, such as one made with `env > /tmp/file.env`.
+To use the environment variables as data, use the `ENV` format. `:ENV` puts them
+at the top level, and `env=:ENV` puts them under `env`.
+
+To read a file with variable assignments, use the `env` format. For example,
+make the file with `env > /tmp/file.env`.
 
 [Loading data as a context subtree]: #loading-data-as-a-context-subtree
 [Jinja2 docs]: https://jinja.palletsprojects.com/en/stable/api/#undefined-types
@@ -252,7 +257,7 @@ For convenience, jj2 offers several additional Jinja2 filters that can be used
 in your templates. These filters should help you avoid having to implement an
 [advanced customization module] for many use cases.
 
-See [docs/filters.md] for details on the available filters.
+For a list of the filters, see [docs/filters.md].
 
 [advanced customization module]: #advanced-customization
 [docs/filters.md]: https://github.com/m000/jj2/blob/master/docs/filters.md
@@ -260,13 +265,13 @@ See [docs/filters.md] for details on the available filters.
 ### Advanced customization
 
 jj2 offers several *hooks* that allow for more advanced customization of its
-operation. This includes:
+operation. With these hooks, you can:
 
-- passing additional keywords to the Jinja2 environment
-- modifying the context before it is used for rendering
-- registering custom filters and tests
+- give more parameters to the Jinja2 environment.
+- change the context before jj2 renders the template.
+- add filters and tests.
 
-See [docs/advanced.md] for details on advanced customization.
+For more information, see [docs/advanced.md].
 
 [docs/advanced.md]: https://github.com/m000/jj2/blob/master/docs/advanced.md
 

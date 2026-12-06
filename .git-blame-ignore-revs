@@ -14,3 +14,6 @@ ec593529f089fbefdc6cca983a4c332bde31d8ce
 
 # linting/style: Removed trailing whitespace and blank lines at file ends.
 353fd132d767a30a8c7b74c100427a19530b2d4e
+
+# linting/style: Formatted the docs with pandoc.
+05a99c4d1f6b584358c6d977d146737f2f8cffed
